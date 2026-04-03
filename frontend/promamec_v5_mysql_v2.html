@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Promamec — Traçabilité Production DM</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+:root{--p:#4B95C7;--pd:#2e6d99;--pl:#d6eaf8;--px:#f0f8ff;--bk:#111;--g1:#333;--g2:#555;--g3:#888;--g4:#bbb;--g5:#e5e5e5;--g6:#f5f5f5;--w:#fff;--ok:#2e7d32;--okb:#e8f5e9;--er:#c62828;--erb:#ffebee;--wa:#e65100;--wab:#fff3e0;--br:#d9d9d9}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--w);color:var(--bk);font-size:14px;line-height:1.5}
+.hdr{background:var(--w);border-bottom:2px solid var(--p);padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:1000}
+.hdr-logo{display:flex;align-items:center;gap:12px}
+.brand{font-size:19px;font-weight:700;color:var(--p);letter-spacing:.04em;line-height:1}
+.tag{font-size:10px;color:var(--g3);letter-spacing:.12em;text-transform:uppercase}
+.hdr-r{display:flex;align-items:center;gap:12px}
+.clk{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--g3);background:var(--g6);padding:4px 10px;border-radius:4px}
+.lay{display:flex;min-height:calc(100vh - 60px)}
+.sb{width:228px;background:var(--w);border-right:1px solid var(--br);padding:20px 0;flex-shrink:0;position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto}
+.sbt{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--g4);padding:10px 18px 4px}
+.na{display:flex;align-items:center;gap:9px;padding:8px 18px;cursor:pointer;color:var(--g2);font-size:13px;border-left:3px solid transparent;transition:all .12s}
+.na:hover{background:var(--px);color:var(--p);border-left-color:var(--pl)}
+.na.on{background:var(--px);color:var(--p);border-left-color:var(--p);font-weight:600}
+.na svg{width:15px;height:15px;flex-shrink:0;opacity:.7}.na.on svg{opacity:1}
+.nb{margin-left:auto;background:var(--p);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;font-family:'IBM Plex Mono',monospace}
+.nb.w{background:var(--wa)}.nb.d{background:var(--er)}
+.main{flex:1;overflow-y:auto;padding:28px;background:var(--g6)}
+.pg{display:none}.pg.on{display:block}
+.ph{margin-bottom:22px}.ph h1{font-size:20px;font-weight:700;letter-spacing:-.01em}.ph p{font-size:13px;color:var(--g3);margin-top:3px}
+.phr{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.kpi-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--w);border:1px solid var(--br);border-radius:6px;padding:14px 16px}
+.kpi .kl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--g3);margin-bottom:5px}
+.kpi .kv{font-size:25px;font-weight:700;color:var(--bk);font-family:'IBM Plex Mono',monospace;line-height:1}
+.kpi .ks{font-size:11px;color:var(--g3);margin-top:4px}
+.kpi.a{border-top:3px solid var(--p)}.kpi.s{border-top:3px solid var(--ok)}.kpi.d{border-top:3px solid var(--er)}.kpi.w{border-top:3px solid var(--wa)}
+.card{background:var(--w);border:1px solid var(--br);border-radius:6px;margin-bottom:16px}
+.ch{padding:11px 16px;border-bottom:1px solid var(--br);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ch h2{font-size:13.5px;font-weight:600}
+.cb{padding:16px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{background:var(--g6);padding:7px 10px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--g3);border-bottom:1px solid var(--br);white-space:nowrap}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--g5);color:var(--g1);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--px)}
+.bdg{display:inline-block;padding:2px 8px;border-radius:3px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.C{background:var(--okb);color:var(--ok)}.NC{background:var(--erb);color:var(--er)}.PD{background:var(--wab);color:var(--wa)}.QR{background:#e8eaf6;color:#3949ab}.BL{background:var(--pl);color:var(--pd)}.ST{background:#e0f2f1;color:#00695c}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.fgrp{display:flex;flex-direction:column;gap:4px}
+.fgrp label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--g3)}
+.fc{border:1px solid var(--br);border-radius:4px;padding:7px 10px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:var(--bk);background:var(--w);width:100%;transition:border-color .12s}
+.fc:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px rgba(75,149,199,.12)}
+select.fc{cursor:pointer}
+textarea.fc{resize:vertical;min-height:60px}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border:none;border-radius:4px;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .12s;white-space:nowrap}
+.bp{background:var(--p);color:#fff}.bp:hover{background:var(--pd)}
+.bo{background:transparent;color:var(--p);border:1.5px solid var(--p)}.bo:hover{background:var(--px)}
+.bd{background:var(--er);color:#fff}.bd:hover{background:#a62020}
+.bs{background:var(--ok);color:#fff}
+.bw{background:var(--wa);color:#fff}
+.bsm{padding:4px 9px;font-size:11.5px}
+.bg{display:flex;gap:7px;flex-wrap:wrap}
+.al{padding:10px 13px;border-radius:4px;font-size:12.5px;margin-bottom:12px;border-left:4px solid}
+.al-w{background:var(--wab);border-color:var(--wa);color:var(--wa)}
+.al-d{background:var(--erb);border-color:var(--er);color:var(--er)}
+.al-s{background:var(--okb);border-color:var(--ok);color:var(--ok)}
+.al-i{background:var(--pl);border-color:var(--p);color:var(--pd)}
+.mov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2000;align-items:center;justify-content:center}
+.mov.on{display:flex}
+.mod{background:var(--w);border-radius:8px;padding:24px;width:90%;max-width:580px;max-height:88vh;overflow-y:auto;box-shadow:0 16px 48px rgba(0,0,0,.16)}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.mh h3{font-size:15px;font-weight:700}
+.mx{background:none;border:none;font-size:22px;cursor:pointer;color:var(--g3);line-height:1}
+.toasts{position:fixed;bottom:22px;right:22px;z-index:3000;display:flex;flex-direction:column;gap:7px}
+.toast{background:var(--bk);color:#fff;padding:10px 15px;border-radius:5px;font-size:13px;font-weight:500;opacity:0;transform:translateY(6px);transition:all .18s;max-width:290px;pointer-events:none}
+.toast.on{opacity:1;transform:translateY(0)}.toast.s{background:var(--ok)}.toast.d{background:var(--er)}.toast.w{background:var(--wa)}
+.sep{height:1px;background:var(--br);margin:14px 0}
+.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.mt8{margin-top:8px}.mt12{margin-top:12px}
+.fw6{font-weight:600}.mono{font-family:'IBM Plex Mono',monospace}
+.sw{display:flex;align-items:center;gap:8px}
+.sb2{flex:1;height:5px;background:var(--g5);border-radius:3px;overflow:hidden}
+.sf{height:100%;background:var(--p);border-radius:3px}
+.sp{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;color:var(--p);min-width:32px;text-align:right}
+.qbox{background:#e8eaf6;border:1.5px solid #7986cb;border-radius:6px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.qv{font-size:24px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:#3949ab;line-height:1}
+.es{text-align:center;padding:36px 16px;color:var(--g3);font-size:13px}
+#login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#e8f4fd 0%,#f0f8ff 100%);display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;gap:24px}
+.login-box{background:#fff;border-radius:16px;padding:40px;width:100%;max-width:440px;box-shadow:0 8px 32px rgba(75,149,199,.15);border:1px solid var(--br)}
+.login-logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.login-title{font-size:22px;font-weight:700;color:var(--p)}
+.login-sub{font-size:11px;color:var(--g3);text-transform:uppercase;letter-spacing:.1em}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.role-card{border:2px solid var(--br);border-radius:10px;padding:14px 12px;cursor:pointer;text-align:center;transition:all .15s;background:#fff}
+.role-card:hover{border-color:var(--p);background:var(--px)}
+.role-card.sel{border-color:var(--p);background:var(--px);box-shadow:0 0 0 3px rgba(75,149,199,.15)}
+.role-card .ri{font-size:26px;margin-bottom:6px}
+.role-card .rl{font-size:12px;font-weight:600;color:var(--g1)}
+.role-card .rd{font-size:10px;color:var(--g3);margin-top:2px}
+.login-err{background:var(--erb);color:var(--er);border-radius:6px;padding:8px 12px;font-size:12px;display:none;margin-bottom:10px}
+.user-pill{display:flex;align-items:center;gap:8px;background:var(--px);border:1px solid var(--pl);border-radius:20px;padding:4px 12px 4px 6px;cursor:pointer;transition:all .12s}
+.user-pill:hover{background:var(--pl)}
+.user-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff}
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN SCREEN ==================== -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <svg width="40" height="40" viewBox="0 0 60 60" fill="none">
+        <path d="M30 5C20 5 12 12 12 22c0 8 5 14 13 17v13h10V39c8-3 13-9 13-17C48 12 40 5 30 5z" fill="#4B95C7" opacity=".15"/>
+        <ellipse cx="30" cy="18" rx="6" ry="5" fill="#4B95C7"/>
+        <path d="M22 26c0-2 3-4 8-4s8 2 8 4v16h-4V28h-8v14h-4z" fill="#4B95C7"/>
+        <rect x="26" y="32" width="8" height="4" fill="#fff" opacity=".6"/>
+      </svg>
+      <div><div class="login-title">PROMAMEC</div><div class="login-sub">Système Qualité — Connexion</div></div>
+    </div>
+
+    <p style="font-size:12px;color:var(--g3);margin-bottom:14px;font-weight:600;text-transform:uppercase;letter-spacing:.08em">Sélectionnez votre profil</p>
+    <div class="role-grid" id="role-grid">
+      <div class="role-card" onclick="selectRole('operateur')" id="rc-operateur">
+        <div class="ri"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="1.5"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a8 8 0 0116 0v1"/><rect x="9" y="11" width="6" height="3" rx="1"/></svg></div>
+        <div class="rl">Opérateur</div>
+        <div class="rd">Production</div>
+      </div>
+      <div class="role-card" onclick="selectRole('qualite')" id="rc-qualite">
+        <div class="ri"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1565c0" stroke-width="1.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+        <div class="rl">Resp. Qualité</div>
+        <div class="rd">Contrôle QC</div>
+      </div>
+      <div class="role-card" onclick="selectRole('production')" id="rc-production">
+        <div class="ri"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#e65100" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></div>
+        <div class="rl">Resp. Production</div>
+        <div class="rd">Fabrication</div>
+      </div>
+      <div class="role-card" onclick="selectRole('labo')" id="rc-labo">
+        <div class="ri"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6a1b9a" stroke-width="1.5"><path d="M9 3h6M10 3v6l-4 9a1 1 0 00.9 1.4h10.2a1 1 0 00.9-1.4L14 9V3"/><line x1="7" y1="15" x2="17" y2="15"/></svg></div>
+        <div class="rl">Chargée Labo</div>
+        <div class="rd">Microbiologie</div>
+      </div>
+      <div class="role-card" onclick="selectRole('directrice')" id="rc-directrice" style="grid-column:1/-1;background:linear-gradient(135deg,#f0f8ff,#e8f4fd);border-color:var(--p)">
+        <div class="ri"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4B95C7" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg></div>
+        <div class="rl" style="color:var(--p)">Directrice Générale</div>
+        <div class="rd">Accès complet — Vue executive</div>
+      </div>
+    </div>
+
+    <div class="fgrp" style="margin-bottom:12px">
+      <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--g3)">Mot de passe</label>
+      <input class="fc" type="password" id="login-pwd" placeholder="Entrez votre mot de passe" style="margin-top:4px" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="login-err" id="login-err">Mot de passe incorrect. Réessayez.</div>
+    <button class="btn bp" onclick="doLogin()" style="width:100%;justify-content:center">Se connecter</button>
+    <p style="font-size:11px;color:var(--g4);text-align:center;margin-top:14px">Mots de passe par défaut — opérateur: <strong>1234</strong> · qualité: <strong>qc2024</strong> · production: <strong>prod2024</strong> · labo: <strong>labo2024</strong> · directrice: <strong>admin2024</strong></p>
+  </div>
+</div>
+
+<header class="hdr">
+  <div class="hdr-logo">
+    <svg width="38" height="38" viewBox="0 0 60 60" fill="none">
+      <path d="M30 5C20 5 12 12 12 22c0 8 5 14 13 17v13h10V39c8-3 13-9 13-17C48 12 40 5 30 5z" fill="#4B95C7" opacity=".15"/>
+      <ellipse cx="30" cy="18" rx="6" ry="5" fill="#4B95C7"/>
+      <path d="M22 26c0-2 3-4 8-4s8 2 8 4v16h-4V28h-8v14h-4z" fill="#4B95C7"/>
+      <rect x="26" y="32" width="8" height="4" fill="#fff" opacity=".6"/>
+    </svg>
+    <div><div class="brand">PROMAMEC</div><div class="tag" id="hdr-role-tag">Healthcare Experts — Système Qualité</div></div>
+  </div>
+  <div class="hdr-r" style="display:flex;align-items:center;gap:12px">
+    <span class="clk" id="clk"></span>
+    <div class="user-pill" onclick="doLogout()" title="Se déconnecter">
+      <div class="user-dot" id="user-dot" style="background:var(--p)">?</div>
+      <span style="font-size:12px;font-weight:600;color:var(--g1)" id="user-name">—</span>
+      <span style="font-size:11px;color:var(--g3)">· Déco</span>
+    </div>
+  </div>
+</header>
+
+<div class="lay">
+<nav class="sb">
+  <div class="sbt">Tableau de bord</div>
+  <a class="na on" onclick="nav('dashboard')">
+    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+    Vue d'ensemble</a>
+  <a class="na" onclick="nav('of')">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h12v2H2zm0 3h12v2H2zm0 3h8v2H2zm10 1l3 3-3 3v-6z"/></svg>
+    Ordres de fabrication <span class="nb" id="nb-of">0</span></a>
+
+  <div class="sbt">Contrôle Qualité</div>
+  <a class="na" onclick="nav('mp')">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h12v2H2zm0 4h12v2H2zm0 4h8v2H2zm10 0l2 2-2 2v-4z"/></svg>
+    Matières Premières <span class="nb w" id="nb-mp">0</span></a>
+  <a class="na" onclick="nav('prod')">
+    <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4v4l3 3"/></svg>
+    Contrôle Production <span class="nb" id="nb-prod">0</span></a>
+  <a class="na" onclick="nav('etiq')">
+    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="4" width="12" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/></svg>
+    Etiquettes &amp; Carton</a>
+  <a class="na" onclick="nav('pf')">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 13l3-8 3 5 2-3 4 6H2z"/></svg>
+    Produit Fini <span class="nb" id="nb-pf">0</span></a>
+
+  <div class="sbt">Stérilisation</div>
+  <a class="na" onclick="nav('steril')">
+    <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h6M8 5v6"/></svg>
+    MDSI &amp; Quarantaine <span class="nb d" id="nb-steril">0</span></a>
+
+  <div class="sbt">Rapports</div>
+  <a class="na" onclick="nav('nc')">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1L1 14h14L8 1zm0 5v4m0 2v1"/></svg>
+    Non-conformités <span class="nb d" id="nb-nc">0</span></a>
+  <a class="na" onclick="nav('labo')">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M5 1v6l-3 6h12l-3-6V1zm2 0h4"/></svg>
+    Indicateurs Bio. <span class="nb" id="nb-labo">0</span></a>
+
+  <div class="sbt">Intelligence Artificielle</div>
+  <a class="na" onclick="nav('ai')" id="nav-ai" style="position:relative">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2a6 6 0 100 12A6 6 0 008 2zm0 1.5a4.5 4.5 0 110 9 4.5 4.5 0 010-9zM7 6h2v4H7zm0 5h2v1.5H7z"/></svg>
+    Assistant Conformité
+    <span style="margin-left:auto;background:#7986cb;color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px;font-family:'IBM Plex Mono',monospace">IA</span>
+  </a>
+  <a class="na" onclick="nav('vision')" id="nav-vision">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 3C4 3 1 8 1 8s3 5 7 5 7-5 7-5-3-5-7-5zm0 8a3 3 0 110-6 3 3 0 010 6zm0-5a2 2 0 100 4 2 2 0 000-4z"/></svg>
+    Contrôle Vision IA</a>
+
+  <div class="sbt">SMQ ISO 13485</div>
+  <a class="na" onclick="nav('smq')" id="nav-smq">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h12v2H2zm0 3h12v2H2zm0 3h8v2H2zm0 3h6v2H2z"/></svg>
+    Guide Implémentation
+    <span style="margin-left:auto;background:#1565c0;color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px;font-family:'IBM Plex Mono',monospace">IA</span>
+  </a>
+  <a class="na" onclick="nav('audit')" id="nav-audit">
+    <svg viewBox="0 0 16 16" fill="currentColor"><path d="M13 2H3a1 1 0 00-1 1v10a1 1 0 001 1h10a1 1 0 001-1V3a1 1 0 00-1-1zM6 11L3.5 8.5l1.4-1.4L6 8.2l4.1-4.1 1.4 1.4z"/></svg>
+    Audit ISO 13485
+    <span style="margin-left:auto;background:#c62828;color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:10px;font-family:'IBM Plex Mono',monospace">IA</span>
+  </a>
+  <a class="na" onclick="nav('smqdash')" id="nav-smqdash">
+    <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="8" width="4" height="6" rx="1"/><rect x="6" y="4" width="4" height="10" rx="1"/><rect x="11" y="1" width="4" height="13" rx="1"/></svg>
+    Tableau de bord SMQ</a>
+</nav>
+
+<main class="main">
+
+<!-- DASHBOARD -->
+<div class="pg on" id="pg-dashboard">
+  <div class="ph phr">
+    <div><h1>Tableau de bord</h1><p>Usine Promamec — Richpeace + Salle Blanche</p></div>
+    <div class="bg">
+      <button class="btn bo bsm" onclick="exportAll()">Exporter JSON</button>
+      <button class="btn bw bsm" onclick="if(confirm('Réinitialiser toutes les données ?'))resetAll()">Réinitialiser BD</button>
+    </div>
+  </div>
+  <div class="kpi-g" id="dash-kpi"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card"><div class="ch"><h2>OF actifs</h2></div><div style="padding:0" id="dash-of"></div></div>
+    <div class="card"><div class="ch"><h2>Alertes qualité</h2></div><div class="cb" id="dash-al"></div></div>
+  </div>
+  <div class="card mt12"><div class="ch"><h2>Derniers enregistrements</h2></div><div style="padding:0" id="dash-rec"></div></div>
+</div>
+
+<!-- OF -->
+<div class="pg" id="pg-of">
+  <div class="ph phr">
+    <div><h1>Ordres de Fabrication</h1><p>Gestion complète des OF</p></div>
+    <button class="btn bp bsm" onclick="oM('m-of')">+ Nouvel OF</button>
+  </div>
+  <div class="card"><div class="ch"><h2>Liste des OF</h2><input class="fc" style="width:200px" placeholder="Rechercher..." oninput="rOF(this.value)"></div>
+  <div style="padding:0"><table class="tbl"><thead><tr><th>N° OF</th><th>Produit</th><th>LOT</th><th>Salle</th><th>Qté</th><th>Lancement</th><th>Due</th><th>Destination</th><th>Avancement</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="of-body"></tbody></table></div></div>
+</div>
+
+<!-- MP -->
+<div class="pg" id="pg-mp">
+  <div class="ph phr">
+    <div><h1>Contrôle Matières Premières</h1><p>FR42-PSR03</p></div>
+    <button class="btn bp bsm" onclick="oM('m-mp')">+ Nouveau contrôle</button>
+  </div>
+  <div class="card"><div class="ch"><h2>Registre MP</h2><input class="fc" style="width:200px" placeholder="Rechercher..." oninput="rMP(this.value)"></div>
+  <div style="padding:0"><table class="tbl"><thead><tr><th>Date</th><th>Désignation</th><th>Fournisseur</th><th>Lot</th><th>Qté</th><th>Péremption</th><th>Propreté</th><th>Emballage</th><th>Etiquetage</th><th>Décision</th><th>Actions</th></tr></thead><tbody id="mp-body"></tbody></table></div></div>
+</div>
+
+<!-- PROD -->
+<div class="pg" id="pg-prod">
+  <div class="ph phr">
+    <div><h1>Contrôle en cours de production</h1><p>FR40-PSR03</p></div>
+    <button class="btn bp bsm" onclick="oM('m-prod')">+ Nouveau contrôle</button>
+  </div>
+  <div class="card"><div class="ch"><h2>Registre production</h2></div>
+  <div style="padding:0"><table class="tbl"><thead><tr><th>Date</th><th>OF</th><th>Salle</th><th>Heure</th><th>Dim.</th><th>Eléments</th><th>Propreté</th><th>Emballage</th><th>Etiquetage</th><th>Chef équipe</th><th>Remarque</th><th>Actions</th></tr></thead><tbody id="prod-body"></tbody></table></div></div>
+</div>
+
+<!-- ETIQ -->
+<div class="pg" id="pg-etiq">
+  <div class="ph phr">
+    <div><h1>Etiquettes, Carton &amp; Vide de ligne</h1><p>FR39-PSR03</p></div>
+    <button class="btn bp bsm" onclick="oM('m-etiq')">+ Nouveau contrôle</button>
+  </div>
+  <div class="card"><div class="ch"><h2>Registre conditionnement</h2></div>
+  <div style="padding:0"><table class="tbl"><thead><tr><th>Date</th><th>OF</th><th>Heure</th><th>Etiquette</th><th>Qté/Sachet</th><th>Qté/Carton</th><th>Emballage</th><th>Vide ligne</th><th>Contrôleur</th><th>Remarque</th><th>Actions</th></tr></thead><tbody id="etiq-body"></tbody></table></div></div>
+</div>
+
+<!-- PF -->
+<div class="pg" id="pg-pf">
+  <div class="ph phr">
+    <div><h1>Contrôle Produit Fini</h1><p>Libération ou envoi stérilisation</p></div>
+    <button class="btn bp bsm" onclick="oM('m-pf')">+ Nouveau contrôle PF</button>
+  </div>
+  <div class="card"><div class="ch"><h2>Registre produits finis</h2></div>
+  <div style="padding:0"><table class="tbl"><thead><tr><th>Date</th><th>OF</th><th>LOT PF</th><th>Qté prod.</th><th>Qté C</th><th>Qté NC</th><th>Destination</th><th>Visa RQ</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="pf-body"></tbody></table></div></div>
+</div>
+
+<!-- STERIL -->
+<div class="pg" id="pg-steril">
+  <div class="ph phr">
+    <div><h1>Stérilisation MDSI &amp; Quarantaine</h1><p>ETO — Quarantaine 48h obligatoire</p></div>
+    <button class="btn bp bsm" onclick="oM('m-steril')">+ Nouveau cycle</button>
+  </div>
+  <div id="st-q"></div>
+  <div class="card"><div class="ch"><h2>Registre cycles stérilisation</h2></div>
+  <div style="padding:0"><table class="tbl"><thead><tr><th>N° Cycle</th><th>LOT</th><th>Produit</th><th>Qté</th><th>Entrée MDSI</th><th>Fin stéril.</th><th>Fin quarantaine</th><th>Temp.</th><th>Pression</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="steril-body"></tbody></table></div></div>
+</div>
+
+<!-- NC -->
+<div class="pg" id="pg-nc">
+  <div class="ph phr">
+    <div><h1>Non-conformités</h1><p>Actions correctives et préventives</p></div>
+    <button class="btn bp bsm" onclick="oM('m-nc')">+ Déclarer NC</button>
+  </div>
+  <div class="kpi-g" id="nc-kpi"></div>
+  <div class="card"><div class="ch"><h2>Registre NC</h2><input class="fc" style="width:200px" placeholder="Rechercher..." oninput="rNC(this.value)"></div>
+  <div style="padding:0"><table class="tbl"><thead><tr><th>N° NC</th><th>Date</th><th>OF/LOT</th><th>Description</th><th>Etape</th><th>Gravité</th><th>Responsable</th><th>Action</th><th>Statut</th><th>Actions</th></tr></thead><tbody id="nc-body"></tbody></table></div></div>
+</div>
+
+<!-- LABO -->
+<div class="pg" id="pg-labo">
+  <div class="ph phr">
+    <div><h1>Indicateurs Biologiques — BA06-PSR03</h1><p>Bulletins d'analyse stérilisation ETO</p></div>
+    <button class="btn bp bsm" onclick="oM('m-labo')">+ Nouveau bulletin</button>
+  </div>
+  <div class="al al-i">Attest (capuchon Rouge) — Rouge orange = pas de croissance (négatif). Jaune = croissance (positif). Indicateurs chimiques : bleu → vert après ETO.</div>
+  <div class="card"><div class="ch"><h2>Registre bulletins BA06-PSR03</h2></div>
+  <div style="padding:0"><table class="tbl"><thead><tr><th>N° Bulletin</th><th>Date libér.</th><th>Désignation</th><th>LOT</th><th>N° Stéril.</th><th>J1</th><th>J2</th><th>Interprétation</th><th>Visa CQ</th><th>Décision</th><th>Actions</th></tr></thead><tbody id="labo-body"></tbody></table></div></div>
+</div>
+
+</main>
+</div>
+
+<!-- TOASTS -->
+<div class="toasts" id="toasts"></div>
+
+<!-- MODAL OF -->
+<div class="mov" id="m-of"><div class="mod">
+  <div class="mh"><h3 id="t-of">Nouvel Ordre de Fabrication</h3><button class="mx" onclick="cM('m-of')">×</button></div>
+  <input type="hidden" id="of-id">
+  <div class="fg mb16">
+    <div class="fgrp"><label>N° OF</label><input class="fc" id="of-num" placeholder="OF-2026-XXX"></div>
+    <div class="fgrp"><label>Désignation produit</label><input class="fc" id="of-des" placeholder="ex: Set Hémodialyse SSH13"></div>
+    <div class="fgrp"><label>Référence</label><input class="fc" id="of-ref" placeholder="ex: INDSSH13"></div>
+    <div class="fgrp"><label>LOT</label><input class="fc" id="of-lot" placeholder="ex: S05/2026"></div>
+    <div class="fgrp"><label>Quantité</label><input class="fc" id="of-qty" type="number"></div>
+    <div class="fgrp"><label>Date lancement</label><input class="fc" id="of-dl" type="date"></div>
+    <div class="fgrp"><label>Date due</label><input class="fc" id="of-dd" type="date"></div>
+    <div class="fgrp"><label>Salle / Zone</label><select class="fc" id="of-salle"><option>Salle Machine — Machine 1 (Masques)</option><option>Salle Machine — Machine 2 (Calots)</option><option>Salle Machine — Machine 3 (Charlottes)</option><option>Salle Machine — Machine 4 (Couvre-chaussures)</option><option>Salle Blanche — Assemblage Kits</option><option>Salle Blanche — Drappage</option><option>Salle Blanche — Mecapack</option></select></div>
+    <div class="fgrp"><label>Client / Destinataire</label><input class="fc" id="of-client"></div>
+    <div class="fgrp"><label>Destination PF</label><select class="fc" id="of-dest"><option>Livraison directe client</option><option>Stérilisation MDSI</option></select></div>
+    <div class="fgrp"><label>Avancement (%)</label><input class="fc" id="of-av" type="number" min="0" max="100" value="0"></div>
+    <div class="fgrp"><label>Statut</label><select class="fc" id="of-status"><option>En cours</option><option>Terminé</option><option>En attente</option><option>Quarantaine</option><option>Livré</option></select></div>
+  </div>
+  <div class="bg"><button class="btn bp" onclick="sOF()">Enregistrer</button><button class="btn bo" onclick="cM('m-of')">Annuler</button></div>
+</div></div>
+
+<!-- MODAL MP -->
+<div class="mov" id="m-mp"><div class="mod">
+  <div class="mh"><h3 id="t-mp">Contrôle Matière Première</h3><button class="mx" onclick="cM('m-mp')">×</button></div>
+  <input type="hidden" id="mp-id">
+  <div class="fg mb16">
+    <div class="fgrp"><label>Date</label><input class="fc" id="mp-date" type="date"></div>
+    <div class="fgrp"><label>Désignation MP</label><input class="fc" id="mp-des" placeholder="ex: Nonwoven SMS 25g/m²"></div>
+    <div class="fgrp"><label>Fournisseur</label><input class="fc" id="mp-four"></div>
+    <div class="fgrp"><label>N° Lot</label><input class="fc" id="mp-lot"></div>
+    <div class="fgrp"><label>Quantité</label><input class="fc" id="mp-qty" placeholder="ex: 500 kg"></div>
+    <div class="fgrp"><label>Date péremption</label><input class="fc" id="mp-peremp" type="date"></div>
+    <div class="fgrp"><label>OF associé</label><select class="fc" id="mp-of"></select></div>
+    <div class="fgrp"><label>Propreté</label><select class="fc" id="mp-prop"><option>C</option><option>NC</option></select></div>
+    <div class="fgrp"><label>Emballage</label><select class="fc" id="mp-emb"><option>C</option><option>NC</option></select></div>
+    <div class="fgrp"><label>Etiquetage</label><select class="fc" id="mp-etq"><option>C</option><option>NC</option></select></div>
+    <div class="fgrp"><label>Décision</label><select class="fc" id="mp-dec"><option>Conforme — Accepté en stock</option><option>Non-conforme — Retour fournisseur</option><option>Non-conforme — Mise en quarantaine</option><option>En attente résultat labo</option></select></div>
+    <div class="fgrp"><label>Contrôleur</label><input class="fc" id="mp-ctrl"></div>
+  </div>
+  <div class="fgrp mb16"><label>Remarques</label><textarea class="fc" id="mp-rem" placeholder="Observations..."></textarea></div>
+  <div class="bg"><button class="btn bp" onclick="sMP()">Enregistrer</button><button class="btn bo" onclick="cM('m-mp')">Annuler</button></div>
+</div></div>
+
+<!-- MODAL PROD -->
+<div class="mov" id="m-prod"><div class="mod">
+  <div class="mh"><h3>Contrôle en cours de production</h3><button class="mx" onclick="cM('m-prod')">×</button></div>
+  <input type="hidden" id="prod-id">
+  <div class="fg mb16">
+    <div class="fgrp"><label>Date</label><input class="fc" id="prod-date" type="date"></div>
+    <div class="fgrp"><label>Heure</label><input class="fc" id="prod-h" type="time"></div>
+    <div class="fgrp"><label>OF</label><select class="fc" id="prod-of"></select></div>
+    <div class="fgrp"><label>Salle / Machine</label><select class="fc" id="prod-salle"><option>Machine 1 — Masques</option><option>Machine 2 — Calots</option><option>Machine 3 — Charlottes</option><option>Machine 4 — Couvre-chaussures</option><option>Assemblage Kits</option><option>Drappage</option><option>Mecapack</option></select></div>
+    <div class="fgrp"><label>Dimensions</label><select class="fc" id="prod-dim"><option>C</option><option>NC</option></select></div>
+    <div class="fgrp"><label>Présence éléments</label><select class="fc" id="prod-pre"><option>C</option><option>NC</option></select></div>
+    <div class="fgrp"><label>Propreté</label><select class="fc" id="prod-pro"><option>C</option><option>NC</option></select></div>
+    <div class="fgrp"><label>Emballage</label><select class="fc" id="prod-emb"><option>C</option><option>NC</option></select></div>
+    <div class="fgrp"><label>Etiquetage</label><select class="fc" id="prod-etq"><option>C</option><option>NC</option></select></div>
+    <div class="fgrp"><label>Chef d'équipe</label><input class="fc" id="prod-chef"></div>
+  </div>
+  <div class="fgrp mb16"><label>Remarque / NC</label><textarea class="fc" id="prod-rem"></textarea></div>
+  <div class="bg"><button class="btn bp" onclick="sProd()">Enregistrer</button><button class="btn bo" onclick="cM('m-prod')">Annuler</button></div>
+</div></div>
+
+<!-- MODAL ETIQ -->
+<div class="mov" id="m-etiq"><div class="mod">
+  <div class="mh"><h3>Contrôle Conditionnement</h3><button class="mx" onclick="cM('m-etiq')">×</button></div>
+  <input type="hidden" id="etiq-id">
+  <div class="fg mb16">
+    <div class="fgrp"><label>Date</label><input class="fc" id="etiq-date" type="date"></div>
+    <div class="fgrp"><label>Heure</label><input class="fc" id="etiq-h" type="time"></div>
+    <div class="fgrp"><label>OF</label><select class="fc" id="etiq-of"></select></div>
+    <div class="fgrp"><label>Etiquette conforme</label><select class="fc" id="etiq-etq"><option>C</option><option>NC</option></select></div>
+    <div class="fgrp"><label>Qté / Sachet</label><input class="fc" id="etiq-qs" type="number" value="0"></div>
+    <div class="fgrp"><label>Qté / Carton</label><input class="fc" id="etiq-qc" type="number" value="0"></div>
+    <div class="fgrp"><label>Emballage conforme</label><select class="fc" id="etiq-emb"><option>C</option><option>NC</option></select></div>
+    <div class="fgrp"><label>Vide de ligne</label><select class="fc" id="etiq-vl"><option>Oui</option><option>Non</option></select></div>
+    <div class="fgrp"><label>Contrôleur</label><input class="fc" id="etiq-ctrl"></div>
+  </div>
+  <div class="fgrp mb16"><label>Remarques</label><textarea class="fc" id="etiq-rem"></textarea></div>
+  <div class="bg"><button class="btn bp" onclick="sEtiq()">Enregistrer</button><button class="btn bo" onclick="cM('m-etiq')">Annuler</button></div>
+</div></div>
+
+<!-- MODAL PF -->
+<div class="mov" id="m-pf"><div class="mod">
+  <div class="mh"><h3>Contrôle Produit Fini</h3><button class="mx" onclick="cM('m-pf')">×</button></div>
+  <input type="hidden" id="pf-id">
+  <div class="fg mb16">
+    <div class="fgrp"><label>Date</label><input class="fc" id="pf-date" type="date"></div>
+    <div class="fgrp"><label>OF</label><select class="fc" id="pf-of"></select></div>
+    <div class="fgrp"><label>LOT PF</label><input class="fc" id="pf-lot"></div>
+    <div class="fgrp"><label>Qté produite</label><input class="fc" id="pf-qp" type="number" value="0"></div>
+    <div class="fgrp"><label>Qté conforme</label><input class="fc" id="pf-qc" type="number" value="0"></div>
+    <div class="fgrp"><label>Qté NC</label><input class="fc" id="pf-qnc" type="number" value="0"></div>
+    <div class="fgrp"><label>Destination</label><select class="fc" id="pf-dest"><option>Livraison directe client</option><option>Stérilisation MDSI</option></select></div>
+    <div class="fgrp"><label>Visa Responsable Qualité</label><input class="fc" id="pf-visa"></div>
+    <div class="fgrp"><label>Statut</label><select class="fc" id="pf-status"><option>En attente libération</option><option>Libéré</option><option>Bloqué</option></select></div>
+  </div>
+  <div class="fgrp mb16"><label>Observations</label><textarea class="fc" id="pf-rem"></textarea></div>
+  <div class="bg"><button class="btn bp" onclick="sPF()">Enregistrer</button><button class="btn bo" onclick="cM('m-pf')">Annuler</button></div>
+</div></div>
+
+<!-- MODAL STERIL -->
+<div class="mov" id="m-steril"><div class="mod">
+  <div class="mh"><h3>Cycle Stérilisation MDSI</h3><button class="mx" onclick="cM('m-steril')">×</button></div>
+  <input type="hidden" id="steril-id">
+  <div class="fg mb16">
+    <div class="fgrp"><label>N° Cycle</label><input class="fc" id="st-num" placeholder="MDSI-2026-XXX"></div>
+    <div class="fgrp"><label>LOT PF</label><input class="fc" id="st-lot"></div>
+    <div class="fgrp"><label>Produit</label><input class="fc" id="st-des"></div>
+    <div class="fgrp"><label>Quantité</label><input class="fc" id="st-qty" type="number"></div>
+    <div class="fgrp"><label>Entrée stérilisateur</label><input class="fc" id="st-in" type="datetime-local"></div>
+    <div class="fgrp"><label>Fin stérilisation</label><input class="fc" id="st-end" type="datetime-local"></div>
+    <div class="fgrp"><label>Température (°C)</label><input class="fc" id="st-temp" type="number" value="55"></div>
+    <div class="fgrp"><label>Pression (bar)</label><input class="fc" id="st-pres" type="number" step="0.1" value="0.8"></div>
+    <div class="fgrp"><label>Concentration ETO (mg/L)</label><input class="fc" id="st-eto" type="number" value="600"></div>
+    <div class="fgrp"><label>Statut</label><select class="fc" id="st-status"><option>Quarantaine</option><option>Libéré</option><option>Non conforme</option></select></div>
+  </div>
+  <div class="al al-i">Quarantaine = 48h min après fin du cycle. La date de fin quarantaine est calculée automatiquement.</div>
+  <div class="bg"><button class="btn bp" onclick="sSteril()">Enregistrer</button><button class="btn bo" onclick="cM('m-steril')">Annuler</button></div>
+</div></div>
+
+<!-- MODAL NC -->
+<div class="mov" id="m-nc"><div class="mod">
+  <div class="mh"><h3>Déclarer une Non-conformité</h3><button class="mx" onclick="cM('m-nc')">×</button></div>
+  <input type="hidden" id="nc-id">
+  <div class="fg mb16">
+    <div class="fgrp"><label>N° NC</label><input class="fc" id="nc-num" placeholder="NC-2026-XXX"></div>
+    <div class="fgrp"><label>Date détection</label><input class="fc" id="nc-date" type="date"></div>
+    <div class="fgrp"><label>OF / LOT concerné</label><input class="fc" id="nc-of"></div>
+    <div class="fgrp"><label>Etape</label><select class="fc" id="nc-etape"><option>Réception MP</option><option>Contrôle MP</option><option>Contrôle stock/OF</option><option>Production</option><option>Mise en carton</option><option>Produit fini</option><option>Stérilisation</option></select></div>
+    <div class="fgrp"><label>Gravité</label><select class="fc" id="nc-grav"><option>Critique</option><option>Majeure</option><option>Mineure</option></select></div>
+    <div class="fgrp"><label>Responsable</label><input class="fc" id="nc-resp"></div>
+    <div class="fgrp"><label>Statut</label><select class="fc" id="nc-status"><option>Ouverte</option><option>En traitement</option><option>Fermée</option></select></div>
+  </div>
+  <div class="fgrp mb12"><label>Description de la NC</label><textarea class="fc" id="nc-desc" placeholder="Décrire l'écart constaté..."></textarea></div>
+  <div class="fgrp mb16"><label>Action immédiate</label><textarea class="fc" id="nc-act" placeholder="Action corrective prise..."></textarea></div>
+  <div class="bg"><button class="btn bd" onclick="sNC()">Enregistrer</button><button class="btn bo" onclick="cM('m-nc')">Annuler</button></div>
+</div></div>
+
+<!-- MODAL LABO -->
+<div class="mov" id="m-labo"><div class="mod">
+  <div class="mh"><h3>Bulletin d'Analyse BA06-PSR03</h3><button class="mx" onclick="cM('m-labo')">×</button></div>
+  <input type="hidden" id="labo-id">
+  <div class="fg mb16">
+    <div class="fgrp"><label>N° Bulletin</label><input class="fc" id="lb-num" placeholder="BA-2026-XXX"></div>
+    <div class="fgrp"><label>Date libération</label><input class="fc" id="lb-dlib" type="date"></div>
+    <div class="fgrp"><label>Date incubation</label><input class="fc" id="lb-dinc" type="date"></div>
+    <div class="fgrp"><label>Désignation produit</label><input class="fc" id="lb-des" placeholder="ex: SSH08 BID"></div>
+    <div class="fgrp"><label>N° LOT</label><input class="fc" id="lb-lot" placeholder="ex: 317 2026"></div>
+    <div class="fgrp"><label>N° Stérilisation</label><input class="fc" id="lb-steril" placeholder="ex: 51"></div>
+    <div class="fgrp"><label>Résultats J1 (A→F)</label><input class="fc" id="lb-j1" placeholder="ex: Rouge orange x6"></div>
+    <div class="fgrp"><label>Résultats J2 (A→F)</label><input class="fc" id="lb-j2" placeholder="ex: Rouge orange x6"></div>
+  </div>
+  <div class="fgrp mb12"><label>Interprétation</label><textarea class="fc" id="lb-interp" placeholder="Pas de croissance bactérienne..."></textarea></div>
+  <div class="fg mb16">
+    <div class="fgrp"><label>Visa Chargée CQ</label><input class="fc" id="lb-visa"></div>
+    <div class="fgrp"><label>Décision</label><select class="fc" id="lb-dec"><option>Conforme — Libération autorisée</option><option>Non conforme — Blocage lot</option><option>En cours d'incubation</option></select></div>
+  </div>
+  <div class="bg"><button class="btn bp" onclick="sLabo()">Enregistrer</button><button class="btn bo" onclick="cM('m-labo')">Annuler</button></div>
+</div></div>
+
+<!-- PAGE ASSISTANT IA -->
+<div class="pg" id="pg-ai">
+  <div class="ph phr">
+    <div><h1>Assistant Conformité IA</h1><p>Analyse vos données PROMAMEC et répond à vos questions réglementaires</p></div>
+    <div class="bg">
+      <button class="btn bo bsm" onclick="aiInjectData()">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h12v2H2zm0 3h8v2H2zm0 3h10v2H2z"/></svg>
+        Injecter données usine
+      </button>
+      <button class="btn bo bsm" onclick="aiResetKey()">Changer clé API</button>
+      <button class="btn bo bsm" onclick="aiClear()">Effacer conversation</button>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 280px;gap:16px;height:calc(100vh - 180px)">
+
+    <!-- Zone de chat -->
+    <div class="card" style="display:flex;flex-direction:column;height:100%;margin-bottom:0">
+      <div id="ai-msgs" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px">
+        <div style="background:#e8eaf6;border-radius:8px;padding:14px 16px;font-size:13px;line-height:1.6;border-left:3px solid #7986cb">
+          <strong style="color:#3949ab">Assistant PROMAMEC</strong><br>
+          Bonjour ! Je suis votre assistant qualité IA intégré à PROMAMEC.<br><br>
+          <strong>Pour commencer :</strong><br>
+          1. Cliquez sur <strong>Injecter données usine</strong> (ou posez une question directement)<br>
+          2. Une fenêtre va vous demander votre <strong>clé API Anthropic</strong><br>
+          3. Obtenez-la gratuitement sur <strong>console.anthropic.com</strong> → votre clé commence par <code style="background:#d0d4f0;padding:1px 5px;border-radius:3px">sk-ant-...</code><br><br>
+          La clé est sauvegardée dans votre navigateur, vous ne la saisissez qu'une seule fois.
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--br);padding:12px;display:flex;gap:8px;align-items:flex-end">
+        <textarea class="fc" id="ai-input" placeholder="Ex: Analyse mes non-conformités ouvertes. Que faire en priorité ?" style="flex:1;min-height:40px;max-height:120px;resize:none;font-size:13px"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();aiSend()}"
+          oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+        <button class="btn bp" id="ai-btn" onclick="aiSend()" style="height:40px;padding:0 16px">Envoyer</button>
+      </div>
+    </div>
+
+    <!-- Panneau contextuel -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card" style="margin-bottom:0">
+        <div class="ch"><h2>Questions rapides</h2></div>
+        <div class="cb" style="display:flex;flex-direction:column;gap:6px">
+          <button class="btn bo bsm" style="text-align:left;white-space:normal;line-height:1.3;height:auto;padding:7px 10px" onclick="aiAsk('Analyse toutes mes non-conformités ouvertes et donne-moi un plan d\'action prioritaire.')">NC ouvertes — plan d'action</button>
+          <button class="btn bo bsm" style="text-align:left;white-space:normal;line-height:1.3;height:auto;padding:7px 10px" onclick="aiAsk('Quels lots sont actuellement en quarantaine et quels sont les risques ISO 13485 associés ?')">Lots en quarantaine</button>
+          <button class="btn bo bsm" style="text-align:left;white-space:normal;line-height:1.3;height:auto;padding:7px 10px" onclick="aiAsk('Donne-moi un bilan de conformité MDR 2017/745 basé sur mes données actuelles.')">Bilan conformité MDR</button>
+          <button class="btn bo bsm" style="text-align:left;white-space:normal;line-height:1.3;height:auto;padding:7px 10px" onclick="aiAsk('Quels indicateurs de mon tableau de bord nécessitent une action corrective urgente selon ISO 14971 ?')">Risques ISO 14971</button>
+          <button class="btn bo bsm" style="text-align:left;white-space:normal;line-height:1.3;height:auto;padding:7px 10px" onclick="aiAsk('Analyse mes bulletins biologiques labo. Y a-t-il des anomalies à signaler ?')">Bulletins bio labo</button>
+          <button class="btn bo bsm" style="text-align:left;white-space:normal;line-height:1.3;height:auto;padding:7px 10px" onclick="aiAsk('Génère un résumé de traçabilité complet pour un audit ISO 13485.')">Résumé audit traçabilité</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="ch"><h2>Références normatives</h2></div>
+        <div class="cb" style="font-size:12px;line-height:1.7;color:var(--g2)">
+          <div style="margin-bottom:6px"><span class="bdg BL">ISO 13485</span><br>Système management qualité DM</div>
+          <div style="margin-bottom:6px"><span class="bdg QR">MDR 2017/745</span><br>Règlement européen DM</div>
+          <div style="margin-bottom:6px"><span class="bdg PD">ISO 14971</span><br>Gestion des risques DM</div>
+          <div><span class="bdg C">EN 14683</span><br>Masques chirurgicaux</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE CONTRÔLE VISION IA -->
+<div class="pg" id="pg-vision">
+  <div class="ph phr">
+    <div><h1>Contrôle Vision IA</h1><p>Base de données d'images — Détection de défauts par intelligence artificielle</p></div>
+    <div class="bg">
+      <button class="btn bp bsm" onclick="document.getElementById('vis-upload').click()">+ Ajouter image(s)</button>
+      <input type="file" id="vis-upload" accept="image/*" multiple style="display:none" onchange="visAddImages(this)">
+      <button class="btn bo bsm" onclick="visAnalyzeAll()">Analyser tout</button>
+      <button class="btn bw bsm" onclick="visExport()">Exporter rapport</button>
+    </div>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="kpi-g" id="vis-kpis">
+    <div class="kpi a"><div class="kl">Total images</div><div class="kv" id="vk-total">0</div></div>
+    <div class="kpi s"><div class="kl">Conformes</div><div class="kv" id="vk-ok">0</div></div>
+    <div class="kpi d"><div class="kl">Non-conformes</div><div class="kv" id="vk-nc">0</div></div>
+    <div class="kpi w"><div class="kl">En attente analyse</div><div class="kv" id="vk-wait">0</div></div>
+  </div>
+
+  <!-- Filtres produit -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="cb" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--g3)">Filtrer :</span>
+      <button class="btn bo bsm" onclick="visFilter('tous')" id="vf-tous" style="border-color:var(--p);color:var(--p)">Tous</button>
+      <button class="btn bo bsm" onclick="visFilter('masque')" id="vf-masque">Masques</button>
+      <button class="btn bo bsm" onclick="visFilter('charlotte')" id="vf-charlotte">Charlottes</button>
+      <button class="btn bo bsm" onclick="visFilter('calot')" id="vf-calot">Calots</button>
+      <button class="btn bo bsm" onclick="visFilter('couvre')" id="vf-couvre">Couvre-chaussures</button>
+      <button class="btn bo bsm" onclick="visFilter('kit')" id="vf-kit">Kits</button>
+      <span style="margin-left:auto;font-size:11px;color:var(--g3)">Cliquez sur une image pour l'analyser</span>
+    </div>
+  </div>
+
+  <!-- Grille images -->
+  <div id="vis-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:16px">
+    <div id="vis-empty" style="grid-column:1/-1">
+      <div class="es" style="background:var(--w);border:2px dashed var(--br);border-radius:8px;padding:48px;cursor:pointer" onclick="document.getElementById('vis-upload').click()">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--g4)" stroke-width="1.5" style="margin:0 auto 12px;display:block"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <div style="font-size:14px;color:var(--g3)">Cliquez pour ajouter vos photos</div>
+        <div style="font-size:12px;color:var(--g4);margin-top:4px">Masques · Charlottes · Calots · Couvre-chaussures · Kits</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panneau détail analyse -->
+  <div id="vis-detail" style="display:none">
+    <div class="card">
+      <div class="ch"><h2 id="vis-detail-title">Résultat d'analyse</h2>
+        <button class="btn bo bsm" onclick="document.getElementById('vis-detail').style.display='none'">Fermer</button>
+      </div>
+      <div class="cb" style="display:grid;grid-template-columns:280px 1fr;gap:20px;align-items:start">
+        <img id="vis-detail-img" style="width:100%;border-radius:6px;border:1px solid var(--br)" src="" alt="">
+        <div id="vis-detail-result" style="font-size:13px;line-height:1.8"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE GUIDE IMPLÉMENTATION SMQ ==================== -->
+<div class="pg" id="pg-smq">
+  <div class="ph phr">
+    <div><h1>Guide d'Implémentation ISO 13485</h1><p>Assistant IA pour mettre en place votre SMQ étape par étape</p></div>
+    <div class="bg">
+      <button class="btn bo bsm" onclick="smqResetKey()">Changer clé API</button>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:240px 1fr;gap:16px">
+    <!-- Chapitres ISO 13485 -->
+    <div>
+      <div class="card" style="margin-bottom:0">
+        <div class="ch"><h2>Chapitres ISO 13485</h2></div>
+        <div class="cb" style="padding:8px 0">
+          <div id="smq-chapters"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zone contenu -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card" style="margin-bottom:0">
+        <div class="ch">
+          <h2 id="smq-ch-title">Sélectionnez un chapitre</h2>
+          <button class="btn bp bsm" id="smq-guide-btn" onclick="smqGuide()" style="display:none">Obtenir le guide IA</button>
+        </div>
+        <div class="cb">
+          <div id="smq-ch-desc" style="font-size:13px;color:var(--g2);line-height:1.7;margin-bottom:12px"></div>
+          <div id="smq-ch-reqs" style="display:none">
+            <div class="al al-i" style="margin-bottom:12px">Cliquez sur <strong>Obtenir le guide IA</strong> pour recevoir des instructions personnalisées pour implémenter ce chapitre dans votre usine.</div>
+          </div>
+          <div id="smq-ai-response" style="font-size:13px;line-height:1.8"></div>
+        </div>
+      </div>
+
+      <!-- Zone question -->
+      <div class="card" style="margin-bottom:0" id="smq-ask-card" style="display:none">
+        <div class="ch"><h2>Poser une question sur ce chapitre</h2></div>
+        <div class="cb" style="display:flex;gap:8px">
+          <input class="fc" id="smq-question" placeholder="Ex: Quels documents dois-je créer pour ce chapitre ?" style="flex:1">
+          <button class="btn bp" onclick="smqAskQuestion()">Envoyer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE AUDIT ISO 13485 ==================== -->
+<div class="pg" id="pg-audit">
+  <div class="ph phr">
+    <div><h1>Audit ISO 13485 — IA</h1><p>Évaluation automatique de conformité par chapitre</p></div>
+    <div class="bg">
+      <button class="btn bp bsm" onclick="auditStart()" id="audit-start-btn">Démarrer l'audit</button>
+      <button class="btn bw bsm" onclick="auditReset()" id="audit-reset-btn" style="display:none">Nouvel audit</button>
+      <button class="btn bs bsm" onclick="auditExport()" id="audit-export-btn" style="display:none">Exporter rapport</button>
+    </div>
+  </div>
+
+  <!-- Progression -->
+  <div class="card" style="margin-bottom:16px" id="audit-progress-card" style="display:none">
+    <div class="cb" style="display:flex;align-items:center;gap:16px">
+      <span style="font-size:12px;color:var(--g3);white-space:nowrap">Progression :</span>
+      <div style="flex:1;height:8px;background:var(--g5);border-radius:4px;overflow:hidden">
+        <div id="audit-progress-bar" style="height:100%;background:var(--p);border-radius:4px;width:0%;transition:width .4s"></div>
+      </div>
+      <span class="mono" style="font-size:12px;color:var(--p)" id="audit-progress-txt">0 / 0</span>
+    </div>
+  </div>
+
+  <!-- Zone audit active -->
+  <div id="audit-zone">
+    <div class="card">
+      <div class="cb" style="text-align:center;padding:40px">
+        <div style="margin-bottom:16px"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#4B95C7" stroke-width="1.2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></div>
+        <h2 style="font-size:16px;margin-bottom:8px">Audit ISO 13485 assisté par IA</h2>
+        <p style="font-size:13px;color:var(--g3);max-width:480px;margin:0 auto 20px">L'IA va vous poser des questions sur chaque chapitre de la norme. Répondez honnêtement pour obtenir une évaluation précise de votre conformité.</p>
+        <button class="btn bp" onclick="auditStart()">Démarrer l'audit complet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Résultats audit -->
+  <div id="audit-results" style="display:none">
+    <div class="kpi-g" id="audit-kpis"></div>
+    <div id="audit-chapters-result"></div>
+  </div>
+</div>
+
+<!-- ==================== PAGE TABLEAU DE BORD SMQ ==================== -->
+<div class="pg" id="pg-smqdash">
+  <div class="ph phr">
+    <div><h1>Tableau de bord SMQ</h1><p>Vue globale de conformité ISO 13485 — PROMAMEC</p></div>
+    <div class="bg">
+      <button class="btn bp bsm" onclick="smqdashRefresh()">Actualiser</button>
+    </div>
+  </div>
+  <div id="smqdash-content">
+    <div class="al al-i">Aucun audit disponible. Lancez un audit depuis le module <strong>Audit ISO 13485</strong> pour voir votre tableau de bord.</div>
+  </div>
+</div>
+
+<div id="toasts" class="toasts"></div>
+
+<script>
+// ==================== ISO 13485 CHAPTERS DATA ====================
+const ISO_CHAPTERS = [
+  { id:'4', num:'§4', title:'Système de management de la qualité', color:'#1565c0',
+    desc:'Exigences générales du SMQ : documentation, manuel qualité, maîtrise des documents et enregistrements.',
+    questions:['Avez-vous un manuel qualité documenté ?','Vos procédures sont-elles formalisées et accessibles aux opérateurs ?','Les enregistrements qualité sont-ils conservés et traçables ?','Avez-vous défini le périmètre de votre SMQ ?']
+  },
+  { id:'5', num:'§5', title:'Responsabilité de la direction', color:'#6a1b9a',
+    desc:'Engagement de la direction, politique qualité, objectifs, revue de direction.',
+    questions:['La direction a-t-elle signé une politique qualité ?','Des objectifs qualité mesurables sont-ils définis ?','Une revue de direction est-elle organisée au moins une fois par an ?','Les responsabilités qualité sont-elles clairement définies ?']
+  },
+  { id:'6', num:'§6', title:'Management des ressources', color:'#00695c',
+    desc:'Ressources humaines, compétences, infrastructure, environnement de travail.',
+    questions:['Les fiches de poste sont-elles à jour pour tous les opérateurs ?','Un plan de formation qualité existe-t-il ?','L\'infrastructure (machines, locaux) est-elle maintenue et qualifiée ?','L\'environnement de travail (salle blanche, température) est-il contrôlé ?']
+  },
+  { id:'7', num:'§7', title:'Réalisation du produit', color:'#e65100',
+    desc:'Planification, conception, achats, production, maîtrise des équipements, traçabilité.',
+    questions:['Les exigences clients sont-elles formalisées avant production ?','Un système de traçabilité lot est-il en place de la MP au PF ?','Les fournisseurs sont-ils évalués et qualifiés ?','Les équipements de production sont-ils étalonnés et qualifiés ?','Les procédés spéciaux (stérilisation) sont-ils validés ?']
+  },
+  { id:'8', num:'§8', title:'Mesure, analyse et amélioration', color:'#b71c1c',
+    desc:'Audits internes, surveillance produit, maîtrise des NC, actions correctives et préventives.',
+    questions:['Des audits internes sont-ils planifiés et réalisés ?','Les non-conformités sont-elles enregistrées et traitées ?','Des indicateurs qualité sont-ils suivis régulièrement ?','Des actions correctives sont-elles mises en place avec suivi d\'efficacité ?','La satisfaction client est-elle mesurée ?']
+  }
+];
+
+let smqCurrentChapter = null;
+let auditData = JSON.parse(localStorage.getItem('pmc_audit') || 'null');
+let auditActive = false;
+let auditCurrentQ = 0;
+let auditAllQuestions = [];
+let auditAnswers = [];
+
+// ==================== API HELPER ====================
+async function callAI(messages, system) {
+  let apiKey = localStorage.getItem('pmc_apikey') || '';
+  if (!apiKey) {
+    apiKey = prompt('Entrez votre clé API Anthropic (sk-ant-...) :');
+    if (!apiKey) throw new Error('Clé API manquante');
+    localStorage.setItem('pmc_apikey', apiKey.trim());
+  }
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-api-key':localStorage.getItem('pmc_apikey'),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body: JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:1200, system: system||'Tu es un expert ISO 13485 pour dispositifs médicaux. Réponds en français, de façon structurée et pratique.', messages })
+  });
+  if (res.status===401){localStorage.removeItem('pmc_apikey');throw new Error('Clé invalide');}
+  if (!res.ok) throw new Error('Erreur API '+res.status);
+  const d = await res.json();
+  return d.content[0].text;
+}
+
+function smqResetKey(){localStorage.removeItem('pmc_apikey');toast('Clé effacée','w');}
+
+// ==================== SMQ GUIDE MODULE ====================
+function smqInitChapters() {
+  const el = document.getElementById('smq-chapters');
+  el.innerHTML = ISO_CHAPTERS.map(c => `
+    <div onclick="smqSelectChapter('${c.id}')" id="smq-nav-${c.id}"
+      style="padding:9px 16px;cursor:pointer;font-size:12.5px;color:var(--g2);border-left:3px solid transparent;transition:all .12s;display:flex;align-items:center;gap:8px"
+      onmouseover="this.style.background='var(--px)'" onmouseout="this.style.background=smqCurrentChapter===this.dataset.id?'var(--px)':''">
+      <span style="background:${c.color};color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:3px;font-family:'IBM Plex Mono',monospace">${c.num}</span>
+      <span style="flex:1">${c.title}</span>
+      <span id="smq-status-${c.id}" style="font-size:10px"></span>
+    </div>`).join('');
+}
+
+function smqSelectChapter(id) {
+  smqCurrentChapter = id;
+  const c = ISO_CHAPTERS.find(x=>x.id===id);
+  document.querySelectorAll('[id^="smq-nav-"]').forEach(el=>{el.style.background='';el.style.borderLeftColor='transparent';});
+  const nav = document.getElementById('smq-nav-'+id);
+  if(nav){nav.style.background='var(--px)';nav.style.borderLeftColor=c.color;}
+  document.getElementById('smq-ch-title').textContent = c.num + ' — ' + c.title;
+  document.getElementById('smq-ch-desc').textContent = c.desc;
+  document.getElementById('smq-ch-reqs').style.display = 'block';
+  document.getElementById('smq-guide-btn').style.display = 'inline-flex';
+  document.getElementById('smq-ai-response').innerHTML = '';
+  document.getElementById('smq-ask-card').style.display = 'none';
+}
+
+async function smqGuide() {
+  const c = ISO_CHAPTERS.find(x=>x.id===smqCurrentChapter);
+  if (!c) return;
+  const btn = document.getElementById('smq-guide-btn');
+  btn.textContent = 'Chargement...'; btn.disabled = true;
+  document.getElementById('smq-ai-response').innerHTML = '<div style="color:var(--g3);font-size:13px;padding:12px 0">L\'IA prépare votre guide personnalisé...</div>';
+  try {
+    const context = `Usine : PROMAMEC — Fabrication de masques chirurgicaux, charlottes, calots, couvre-chaussures et kits médicaux. Production en salle blanche. Richpeace (machines). Stérilisation OEthylène.`;
+    const prompt = `Pour le chapitre ${c.num} "${c.title}" de la norme ISO 13485, fournis un guide d'implémentation pratique pour l'usine PROMAMEC.\n\nContexte : ${context}\n\nStructure ta réponse ainsi :\n1. OBJECTIF DE CE CHAPITRE (2 phrases)\n2. DOCUMENTS À CRÉER (liste des procédures et formulaires obligatoires)\n3. ACTIONS CONCRÈTES (étapes pour implémenter ce chapitre)\n4. INDICATEURS DE SUIVI (comment mesurer la conformité)\n5. ERREURS COURANTES À ÉVITER\n\nSois très concret et adapté à une usine de DMs de protection individuelle.`;
+    const reply = await callAI([{role:'user',content:prompt}]);
+    document.getElementById('smq-ai-response').innerHTML =
+      `<div style="background:var(--g6);border-radius:6px;padding:14px;border-left:4px solid ${c.color};white-space:pre-line;font-size:13px;line-height:1.8">${reply.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>`;
+    document.getElementById('smq-ask-card').style.display = 'block';
+    document.getElementById('smq-status-'+c.id).textContent = '✓';
+  } catch(e) {
+    document.getElementById('smq-ai-response').innerHTML = `<div class="al al-d">Erreur : ${e.message}</div>`;
+  }
+  btn.textContent = 'Obtenir le guide IA'; btn.disabled = false;
+}
+
+async function smqAskQuestion() {
+  const q = document.getElementById('smq-question').value.trim();
+  if (!q) return;
+  const c = ISO_CHAPTERS.find(x=>x.id===smqCurrentChapter);
+  const prev = document.getElementById('smq-ai-response').innerHTML;
+  document.getElementById('smq-ai-response').innerHTML = prev + `<div style="background:var(--px);border-radius:6px;padding:10px 14px;margin-top:10px;font-size:13px;color:var(--g1)"><strong>Vous :</strong> ${q}</div><div style="color:var(--g3);font-size:13px;padding:8px 0">Réflexion en cours...</div>`;
+  try {
+    const reply = await callAI([{role:'user',content:`Chapitre ${c?.num||''} ISO 13485. Usine PROMAMEC (masques, charlottes, kits). Question : ${q}`}]);
+    document.getElementById('smq-ai-response').innerHTML = prev +
+      `<div style="background:var(--px);border-radius:6px;padding:10px 14px;margin-top:10px;font-size:13px"><strong style="color:var(--p)">Vous :</strong> ${q}</div>`+
+      `<div style="background:#e8eaf6;border-radius:6px;padding:10px 14px;margin-top:6px;font-size:13px;line-height:1.8;border-left:3px solid #7986cb"><strong style="color:#3949ab">IA :</strong><br>${reply.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}</div>`;
+  } catch(e) { toast('Erreur : ' + e.message, 'd'); }
+  document.getElementById('smq-question').value = '';
+}
+
+// ==================== AUDIT MODULE ====================
+function auditBuildQuestions() {
+  auditAllQuestions = [];
+  ISO_CHAPTERS.forEach(c => c.questions.forEach((q,i) => auditAllQuestions.push({chapterId:c.id,chapterNum:c.num,chapterTitle:c.title,question:q,idx:i})));
+}
+
+function auditStart() {
+  auditBuildQuestions();
+  auditAnswers = [];
+  auditCurrentQ = 0;
+  auditActive = true;
+  document.getElementById('audit-start-btn').style.display = 'none';
+  document.getElementById('audit-reset-btn').style.display = 'inline-flex';
+  document.getElementById('audit-progress-card').style.display = 'block';
+  document.getElementById('audit-results').style.display = 'none';
+  auditShowQuestion();
+}
+
+function auditShowQuestion() {
+  const total = auditAllQuestions.length;
+  document.getElementById('audit-progress-bar').style.width = (auditCurrentQ/total*100)+'%';
+  document.getElementById('audit-progress-txt').textContent = auditCurrentQ + ' / ' + total;
+
+  if (auditCurrentQ >= total) { auditFinish(); return; }
+  const q = auditAllQuestions[auditCurrentQ];
+  const c = ISO_CHAPTERS.find(x=>x.id===q.chapterId);
+  document.getElementById('audit-zone').innerHTML = `
+    <div class="card">
+      <div class="ch" style="border-left:4px solid ${c.color}">
+        <div>
+          <span style="background:${c.color};color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:3px">${c.num}</span>
+          <span style="font-size:12px;color:var(--g3);margin-left:8px">${c.title}</span>
+        </div>
+        <span style="font-size:11px;color:var(--g4)">Question ${auditCurrentQ+1} / ${total}</span>
+      </div>
+      <div class="cb">
+        <p style="font-size:15px;font-weight:600;color:var(--bk);margin-bottom:20px;line-height:1.5">${q.question}</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${['Oui, totalement en place','Partiellement en place','Non, pas encore mis en place','Non applicable'].map((opt,i)=>`
+          <label style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid var(--br);border-radius:6px;cursor:pointer;font-size:13px;transition:all .12s"
+            onmouseover="this.style.borderColor='var(--p)';this.style.background='var(--px)'"
+            onmouseout="this.style.borderColor='var(--br)';this.style.background=''">
+            <input type="radio" name="audit-q" value="${i}" style="accent-color:var(--p)"> ${opt}
+          </label>`).join('')}
+        </div>
+        <div style="margin-top:16px">
+          <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--g3)">Commentaire (optionnel)</label>
+          <input class="fc" id="audit-comment" placeholder="Précisez votre réponse..." style="margin-top:4px">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:16px">
+          ${auditCurrentQ>0?'<button class="btn bo" onclick="auditPrev()">← Précédent</button>':''}
+          <button class="btn bp" onclick="auditNext()" style="margin-left:auto">Suivant →</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function auditNext() {
+  const sel = document.querySelector('input[name="audit-q"]:checked');
+  if (!sel) { toast('Sélectionnez une réponse', 'w'); return; }
+  const comment = document.getElementById('audit-comment')?.value || '';
+  auditAnswers[auditCurrentQ] = { score: 3-parseInt(sel.value), comment };
+  auditCurrentQ++;
+  auditShowQuestion();
+}
+
+function auditPrev() {
+  if (auditCurrentQ > 0) { auditCurrentQ--; auditShowQuestion(); }
+}
+
+async function auditFinish() {
+  document.getElementById('audit-zone').innerHTML = '<div class="card"><div class="cb" style="text-align:center;padding:32px"><div style="margin-bottom:12px"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4B95C7" stroke-width="1.4"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V6a4 4 0 018 0v2"/><circle cx="9" cy="14" r="1" fill="#4B95C7"/><circle cx="15" cy="14" r="1" fill="#4B95C7"/><path d="M9 17h6"/></svg></div><p style="font-size:13px;color:var(--g3)">L\'IA analyse vos réponses et génère le rapport d\'audit...</p></div></div>';
+
+  const scores = {};
+  ISO_CHAPTERS.forEach(c => {
+    const qs = auditAllQuestions.filter(q=>q.chapterId===c.id);
+    const total = qs.reduce((s,q,i)=>{const idx=auditAllQuestions.indexOf(q);return s+(auditAnswers[idx]?.score||0);},0);
+    const max = qs.length * 3;
+    scores[c.id] = Math.round(total/max*100);
+  });
+
+  const globalScore = Math.round(Object.values(scores).reduce((a,b)=>a+b,0)/Object.values(scores).length);
+  const summary = ISO_CHAPTERS.map(c=>`${c.num} ${c.title}: ${scores[c.id]}%`).join('\n');
+
+  let aiReco = '';
+  try {
+    aiReco = await callAI([{role:'user',content:`Audit ISO 13485 PROMAMEC (masques, charlottes, kits).\nScores par chapitre:\n${summary}\nScore global: ${globalScore}%\n\nDonne un rapport d'audit avec:\n1. BILAN GÉNÉRAL (2 phrases)\n2. POINTS FORTS (chapitres bien conformes)\n3. AXES D'AMÉLIORATION PRIORITAIRES (chapitres faibles avec actions concrètes)\n4. PLAN D'ACTION 90 JOURS (3 actions prioritaires avec délai)\n5. RECOMMANDATION FINALE (prêt pour certification ou pas)`}]);
+  } catch(e) { aiReco = 'Erreur lors de la génération du rapport IA : ' + e.message; }
+
+  auditData = { date: new Date().toLocaleDateString('fr-FR'), scores, globalScore, aiReco, answers: auditAnswers };
+  localStorage.setItem('pmc_audit', JSON.stringify(auditData));
+
+  document.getElementById('audit-export-btn').style.display = 'inline-flex';
+  document.getElementById('audit-zone').style.display = 'none';
+  document.getElementById('audit-results').style.display = 'block';
+  auditShowResults();
+  smqdashRefresh();
+  toast('Audit terminé ! Score : ' + globalScore + '%', globalScore>=70?'s':'w');
+}
+
+function auditShowResults() {
+  if (!auditData) return;
+  const {scores, globalScore, aiReco, date} = auditData;
+  const gc = globalScore>=80?'var(--ok)':globalScore>=60?'var(--wa)':'var(--er)';
+  document.getElementById('audit-kpis').innerHTML = `
+    <div class="kpi" style="border-top:3px solid ${gc}"><div class="kl">Score global</div><div class="kv" style="color:${gc}">${globalScore}%</div><div class="ks">Audit du ${date}</div></div>
+    ${ISO_CHAPTERS.map(c=>{const s=scores[c.id]||0;const sc=s>=80?'var(--ok)':s>=60?'var(--wa)':'var(--er)';return `<div class="kpi" style="border-top:3px solid ${sc}"><div class="kl">${c.num}</div><div class="kv" style="color:${sc}">${s}%</div><div class="ks">${c.title.slice(0,20)}</div></div>`;}).join('')}`;
+
+  document.getElementById('audit-chapters-result').innerHTML = `
+    <div class="card"><div class="ch"><h2>Rapport d'audit IA</h2></div>
+    <div class="cb"><div style="white-space:pre-line;font-size:13px;line-height:1.8">${aiReco.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div></div></div>
+    <div class="card"><div class="ch"><h2>Score par chapitre</h2></div>
+    <div class="cb">${ISO_CHAPTERS.map(c=>{const s=scores[c.id]||0;const sc=s>=80?'var(--ok)':s>=60?'var(--wa)':'var(--er)';return `<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><span style="background:${c.color};color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:3px;min-width:28px;text-align:center">${c.num}</span><span style="font-size:13px;min-width:220px">${c.title}</span><div style="flex:1;height:10px;background:var(--g5);border-radius:5px;overflow:hidden"><div style="height:100%;background:${sc};width:${s}%;border-radius:5px;transition:width .6s"></div></div><span class="mono" style="font-size:12px;font-weight:700;color:${sc};min-width:36px">${s}%</span></div>`;}).join('')}</div></div>`;
+}
+
+function auditReset() {
+  auditData = null; auditActive = false; auditCurrentQ = 0; auditAnswers = [];
+  localStorage.removeItem('pmc_audit');
+  document.getElementById('audit-start-btn').style.display='inline-flex';
+  document.getElementById('audit-reset-btn').style.display='none';
+  document.getElementById('audit-export-btn').style.display='none';
+  document.getElementById('audit-progress-card').style.display='none';
+  document.getElementById('audit-results').style.display='none';
+  document.getElementById('audit-zone').style.display='block';
+  document.getElementById('audit-zone').innerHTML=`<div class="card"><div class="cb" style="text-align:center;padding:40px"><div style="margin-bottom:16px"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#4B95C7" stroke-width="1.2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></div><h2 style="font-size:16px;margin-bottom:8px">Audit ISO 13485 assisté par IA</h2><p style="font-size:13px;color:var(--g3);max-width:480px;margin:0 auto 20px">L'IA va vous poser des questions sur chaque chapitre de la norme.</p><button class="btn bp" onclick="auditStart()">Démarrer l'audit complet</button></div></div>`;
+  toast('Audit réinitialisé','w');
+}
+
+function auditExport() {
+  if (!auditData) return;
+  const {scores,globalScore,aiReco,date} = auditData;
+  let txt = `RAPPORT D'AUDIT ISO 13485 — PROMAMEC\nDate : ${date}\nScore global : ${globalScore}%\n\n`;
+  ISO_CHAPTERS.forEach(c=>txt+=`${c.num} ${c.title} : ${scores[c.id]||0}%\n`);
+  txt += '\n\nANALYSE IA :\n' + aiReco;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));
+  a.download='audit_iso13485_'+date.replace(/\//g,'-')+'.txt';
+  a.click(); toast('Rapport exporté','s');
+}
+
+// ==================== SMQ DASHBOARD ====================
+function smqdashRefresh() {
+  const el = document.getElementById('smqdash-content');
+  if (!auditData) { el.innerHTML='<div class="al al-i">Aucun audit disponible. Lancez un audit depuis le module <strong>Audit ISO 13485</strong>.</div>'; return; }
+  const {scores,globalScore,date} = auditData;
+  const gc=globalScore>=80?'var(--ok)':globalScore>=60?'var(--wa)':'var(--er)';
+  const ncData = dg('nc'); const ncOpen = ncData.filter(x=>x.status!=='Fermée').length;
+  const steril = dg('steril'); const quarantine = steril.filter(x=>x.status==='Quarantaine').length;
+  el.innerHTML = `
+    <div class="kpi-g">
+      <div class="kpi" style="border-top:3px solid ${gc}"><div class="kl">Score SMQ global</div><div class="kv" style="color:${gc}">${globalScore}%</div><div class="ks">Audit du ${date}</div></div>
+      <div class="kpi ${globalScore>=80?'s':globalScore>=60?'w':'d'}"><div class="kl">Niveau de maturité</div><div class="kv" style="font-size:16px">${globalScore>=80?'Certifiable':globalScore>=60?'En progression':'À renforcer'}</div></div>
+      <div class="kpi d"><div class="kl">NC ouvertes</div><div class="kv">${ncOpen}</div><div class="ks">À traiter en priorité</div></div>
+      <div class="kpi w"><div class="kl">Lots en quarantaine</div><div class="kv">${quarantine}</div></div>
+    </div>
+    <div class="card"><div class="ch"><h2>Conformité par chapitre ISO 13485</h2></div>
+    <div class="cb">${ISO_CHAPTERS.map(c=>{const s=scores[c.id]||0;const sc=s>=80?'var(--ok)':s>=60?'var(--wa)':'var(--er)';const label=s>=80?'Conforme':s>=60?'Partiel':'Non conforme';return `<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span style="background:${c.color};color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:3px;min-width:28px;text-align:center">${c.num}</span><span style="font-size:13px;flex:1">${c.title}</span><div style="width:200px;height:10px;background:var(--g5);border-radius:5px;overflow:hidden"><div style="height:100%;background:${sc};width:${s}%;border-radius:5px"></div></div><span class="mono" style="font-size:12px;font-weight:700;color:${sc};min-width:36px">${s}%</span><span class="bdg ${s>=80?'C':s>=60?'PD':'NC'}">${label}</span></div>`;}).join('')}</div></div>
+    <div class="card"><div class="ch"><h2>Données terrain PROMAMEC</h2></div>
+    <div class="cb"><table class="tbl"><thead><tr><th>Indicateur</th><th>Valeur</th><th>Statut</th></tr></thead><tbody>
+    <tr><td>Non-conformités ouvertes</td><td class="mono">${ncOpen}</td><td>${ncOpen===0?'<span class="bdg C">OK</span>':ncOpen<=2?'<span class="bdg PD">Attention</span>':'<span class="bdg NC">Critique</span>'}</td></tr>
+    <tr><td>Lots en quarantaine</td><td class="mono">${quarantine}</td><td>${quarantine===0?'<span class="bdg C">OK</span>':'<span class="bdg PD">En cours</span>'}</td></tr>
+    <tr><td>OF en cours</td><td class="mono">${dg('of').filter(x=>x.status==='En cours').length}</td><td><span class="bdg BL">Normal</span></td></tr>
+    <tr><td>Bulletins labo en cours</td><td class="mono">${dg('labo').filter(x=>x.dec.includes("cours")).length}</td><td><span class="bdg PD">Incubation</span></td></tr>
+    </tbody></table></div></div>`;
+}
+
+let visImages = [];
+let visCurrentFilter = 'tous';
+
+const PRODUITS = {
+  masque: 'Masque chirurgical',
+  charlotte: 'Charlotte de bloc',
+  calot: 'Calot chirurgical',
+  couvre: 'Couvre-chaussures',
+  kit: 'Kit médical'
+};
+
+function visAddImages(input) {
+  const files = Array.from(input.files);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const id = 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2,5);
+      const name = file.name.toLowerCase();
+      let type = 'masque';
+      if (name.includes('charlotte')) type = 'charlotte';
+      else if (name.includes('calot')) type = 'calot';
+      else if (name.includes('couvre') || name.includes('chaussure')) type = 'couvre';
+      else if (name.includes('kit') || name.includes('set')) type = 'kit';
+      visImages.push({
+        id, name: file.name, type,
+        data: e.target.result,
+        status: 'attente', result: null, date: new Date().toLocaleDateString('fr-FR')
+      });
+      visRender();
+      visUpdateKpis();
+    };
+    reader.readAsDataURL(file);
+  });
+  input.value = '';
+}
+
+function visRender() {
+  const grid = document.getElementById('vis-grid');
+  const filtered = visCurrentFilter === 'tous' ? visImages : visImages.filter(x => x.type === visCurrentFilter);
+  document.getElementById('vis-empty').style.display = visImages.length ? 'none' : 'block';
+  const cards = filtered.map(img => {
+    const sc = img.status === 'conforme' ? '#2e7d32' : img.status === 'non_conforme' ? '#c62828' : '#888';
+    const slabel = img.status === 'conforme' ? 'Conforme' : img.status === 'non_conforme' ? 'Non conforme' : 'En attente';
+    const sbg = img.status === 'conforme' ? 'var(--okb)' : img.status === 'non_conforme' ? 'var(--erb)' : 'var(--g6)';
+    return `<div style="background:var(--w);border:1.5px solid ${img.status==='non_conforme'?'var(--er)':img.status==='conforme'?'var(--ok)':'var(--br)'};border-radius:8px;overflow:hidden;cursor:pointer" onclick="visShowDetail('${img.id}')">
+      <div style="position:relative">
+        <img src="${img.data}" style="width:100%;height:140px;object-fit:cover;display:block" alt="${img.name}">
+        <span style="position:absolute;top:6px;right:6px;background:${sbg};color:${sc};font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;border:1px solid ${sc}">${slabel}</span>
+      </div>
+      <div style="padding:10px 12px">
+        <div style="font-size:11px;font-weight:600;color:var(--g1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${img.name}</div>
+        <div style="font-size:10px;color:var(--g3);margin-top:2px">${PRODUITS[img.type]||img.type} · ${img.date}</div>
+        <div style="display:flex;gap:5px;margin-top:8px">
+          ${img.status==='attente'?`<button class="btn bp bsm" style="flex:1;font-size:11px" onclick="event.stopPropagation();visAnalyze('${img.id}')">Analyser</button>`:''}
+          ${img.status!=='attente'?`<button class="btn bo bsm" style="flex:1;font-size:11px" onclick="event.stopPropagation();visShowDetail('${img.id}')">Voir résultat</button>`:''}
+          <button class="btn bo bsm" style="font-size:11px;padding:4px 7px" onclick="event.stopPropagation();visDelete('${img.id}')">✕</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  grid.innerHTML = document.getElementById('vis-empty').outerHTML + cards;
+}
+
+function visUpdateKpis() {
+  document.getElementById('vk-total').textContent = visImages.length;
+  document.getElementById('vk-ok').textContent = visImages.filter(x=>x.status==='conforme').length;
+  document.getElementById('vk-nc').textContent = visImages.filter(x=>x.status==='non_conforme').length;
+  document.getElementById('vk-wait').textContent = visImages.filter(x=>x.status==='attente').length;
+}
+
+function visFilter(f) {
+  visCurrentFilter = f;
+  document.querySelectorAll('[id^="vf-"]').forEach(b => { b.style.borderColor=''; b.style.color=''; });
+  const btn = document.getElementById('vf-'+f);
+  if (btn) { btn.style.borderColor='var(--p)'; btn.style.color='var(--p)'; }
+  visRender();
+}
+
+function visDelete(id) {
+  visImages = visImages.filter(x=>x.id!==id);
+  visRender(); visUpdateKpis();
+  document.getElementById('vis-detail').style.display='none';
+}
+
+async function visAnalyze(id) {
+  const img = visImages.find(x=>x.id===id);
+  if (!img) return;
+  img.status = 'analyse';
+  visRender();
+  toast('Analyse en cours...', '');
+  try {
+    const apiKey = localStorage.getItem('pmc_apikey') || '';
+    if (!apiKey) {
+      const k = prompt('Entrez votre clé API Anthropic (sk-ant-...) :');
+      if (!k) { img.status='attente'; visRender(); return; }
+      localStorage.setItem('pmc_apikey', k.trim());
+    }
+    const base64 = img.data.split(',')[1];
+    const mediaType = img.data.split(';')[0].split(':')[1];
+    const prompt = `Tu es un expert en contrôle qualité de dispositifs médicaux de protection individuelle dans l'usine PROMAMEC.\n\nAnalyse cette image de ${PRODUITS[img.type]||img.type} et donne :\n\n1. VERDICT : Conforme ou Non conforme\n2. DÉFAUTS DÉTECTÉS : liste précise des anomalies visibles (couture, élastique, tissu, pliage, étanchéité, contaminants)\n3. NIVEAU DE RISQUE : Critique / Majeur / Mineur\n4. ACTION RECOMMANDÉE : que faire de ce produit ?\n5. RÉFÉRENCE NORME : quelle exigence ISO 13485 ou EN 14683 est concernée ?\n\nSois précis et concis. Commence par le verdict en majuscules.`;
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': localStorage.getItem('pmc_apikey'),
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 800,
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } },
+            { type: 'text', text: prompt }
+          ]
+        }]
+      })
+    });
+    if (!res.ok) throw new Error('Erreur API');
+    const data = await res.json();
+    const reply = data.content[0].text;
+    img.result = reply;
+    img.status = reply.toUpperCase().includes('NON CONFORME') ? 'non_conforme' : 'conforme';
+    visRender(); visUpdateKpis();
+    visShowDetail(id);
+    toast(img.status==='conforme' ? 'Produit conforme' : 'Non-conformité détectée', img.status==='conforme'?'s':'d');
+  } catch(e) {
+    img.status = 'attente';
+    visRender();
+    toast('Erreur analyse: ' + e.message, 'd');
+  }
+}
+
+async function visAnalyzeAll() {
+  const waiting = visImages.filter(x=>x.status==='attente');
+  if (!waiting.length) { toast('Aucune image en attente', 'w'); return; }
+  toast(`Analyse de ${waiting.length} image(s)...`, '');
+  for (const img of waiting) { await visAnalyze(img.id); }
+}
+
+function visShowDetail(id) {
+  const img = visImages.find(x=>x.id===id);
+  if (!img || !img.result) { if(img&&img.status==='attente') visAnalyze(id); return; }
+  document.getElementById('vis-detail-title').textContent = img.name + ' — ' + (img.status==='conforme'?'CONFORME':'NON CONFORME');
+  document.getElementById('vis-detail-img').src = img.data;
+  const sc = img.status==='conforme'?'var(--ok)':'var(--er)';
+  document.getElementById('vis-detail-result').innerHTML =
+    `<div style="background:${img.status==='conforme'?'var(--okb)':'var(--erb)'};border-left:4px solid ${sc};border-radius:4px;padding:12px 14px;margin-bottom:14px;font-weight:600;color:${sc};font-size:14px">${img.status==='conforme'?'PRODUIT CONFORME':'PRODUIT NON CONFORME'}</div>`+
+    `<div style="white-space:pre-line;color:var(--g1)">${img.result}</div>`+
+    `<div style="margin-top:14px;display:flex;gap:8px">`+
+    (img.status==='non_conforme'?`<button class="btn bd bsm" onclick="visCreateNC('${id}')">Créer NC dans PROMAMEC</button>`:'') +
+    `<button class="btn bo bsm" onclick="visAnalyze('${id}')">Ré-analyser</button></div>`;
+  document.getElementById('vis-detail').style.display = 'block';
+  document.getElementById('vis-detail').scrollIntoView({behavior:'smooth'});
+}
+
+function visCreateNC(id) {
+  const img = visImages.find(x=>x.id===id);
+  if (!img) return;
+  nav('nc');
+  setTimeout(() => {
+    oM('m-nc');
+    document.getElementById('nc-num').value = 'NC-VIS-' + Date.now().toString(36).toUpperCase();
+    document.getElementById('nc-desc').value = `[Contrôle Vision IA] ${PRODUITS[img.type]||img.type} — Fichier: ${img.name}\n${img.result?.slice(0,200)||''}...`;
+    document.querySelector('#nc-etape').value = 'Contrôle production';
+  }, 300);
+  toast('Formulaire NC pré-rempli', 's');
+}
+
+function visExport() {
+  const rows = [['Fichier','Type','Date','Statut','Analyse']];
+  visImages.forEach(x => rows.push([x.name, PRODUITS[x.type]||x.type, x.date, x.status, (x.result||'').replace(/\n/g,' ')]));
+  const csv = rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = 'vision_qualite_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  toast('Rapport CSV exporté', 's');
+}
+
+// ===================== AI MODULE =====================
+let aiHistory = [];
+let aiDataInjected = false;
+
+function aiGetContext() {
+  const of = dg('of'), mp = dg('mp'), nc = dg('nc');
+  const steril = dg('steril'), pf = dg('pf'), labo = dg('labo');
+  return `DONNÉES ACTUELLES DE L'USINE PROMAMEC :
+
+ORDRES DE FABRICATION (${of.length} total):
+${of.map(x=>`- ${x.num} | ${x.des} | LOT: ${x.lot} | Avancement: ${x.av}% | Statut: ${x.status}`).join('\n')}
+
+NON-CONFORMITÉS (${nc.length} total, ${nc.filter(x=>x.status!=='Fermée').length} ouvertes):
+${nc.map(x=>`- ${x.num} | ${x.date} | ${x.grav} | Étape: ${x.etape} | Statut: ${x.status} | Desc: ${x.desc}`).join('\n')}
+
+MATIÈRES PREMIÈRES (${mp.length} contrôles):
+${mp.map(x=>`- ${x.des} | LOT: ${x.lot} | Fournisseur: ${x.four||'N/A'} | Décision: ${x.dec}`).join('\n')}
+
+STÉRILISATION (${steril.length} cycles):
+${steril.map(x=>`- ${x.num} | ${x.des} | LOT: ${x.lot} | Statut: ${x.status}`).join('\n')}
+
+PRODUITS FINIS (${pf.length} libérations):
+${pf.map(x=>`- ${x.ofnum} | LOT: ${x.lot} | Qté: ${x.qp} | NC: ${x.qnc} | Statut: ${x.status}`).join('\n')}
+
+BULLETINS BIOLOGIQUES LABO (${labo.length} bulletins):
+${labo.map(x=>`- ${x.num} | ${x.des} | LOT: ${x.lot} | Décision: ${x.dec}`).join('\n')}`;
+}
+
+function aiAddMsg(role, text) {
+  const box = document.getElementById('ai-msgs');
+  const div = document.createElement('div');
+  const isBot = role === 'assistant';
+  div.style.cssText = `background:${isBot?'#e8eaf6':'var(--g6)'};border-radius:8px;padding:14px 16px;font-size:13px;line-height:1.7;border-left:3px solid ${isBot?'#7986cb':'var(--p)'}`;
+  div.innerHTML = `<strong style="color:${isBot?'#3949ab':'var(--p)'}">${isBot?'Assistant PROMAMEC':'Vous'}</strong><br>${text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/✅/g,'<span style="color:var(--ok);font-weight:700">[OK]</span>').replace(/⚠️/g,'<span style="color:var(--wa);font-weight:700">[ATTENTION]</span>').replace(/❌/g,'<span style="color:var(--er);font-weight:700">[MANQUANT]</span>')}`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function aiAddTyping() {
+  const box = document.getElementById('ai-msgs');
+  const div = document.createElement('div');
+  div.id = 'ai-typing';
+  div.style.cssText = 'background:#e8eaf6;border-radius:8px;padding:14px 16px;border-left:3px solid #7986cb';
+  div.innerHTML = '<span style="color:#7986cb;font-size:13px">Assistant PROMAMEC réfléchit...</span>';
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function aiRemoveTyping() {
+  const t = document.getElementById('ai-typing');
+  if (t) t.remove();
+}
+
+function aiInjectData() {
+  const ctx = aiGetContext();
+  aiHistory = [{ role: 'user', content: `Voici les données actuelles de l'usine PROMAMEC. Mémorise-les pour répondre à mes prochaines questions.\n\n${ctx}\n\nConfirme que tu as bien reçu et analysé ces données.` }];
+  aiDataInjected = true;
+  aiAddTyping();
+  aiCallAPI(aiHistory).then(reply => {
+    aiRemoveTyping();
+    aiHistory.push({ role: 'assistant', content: reply });
+    aiAddMsg('assistant', reply);
+    toast('Données injectées dans l\'IA', 's');
+  });
+}
+
+function aiAsk(question) {
+  if (!aiDataInjected) {
+    aiInjectData();
+    setTimeout(() => { aiSendText(question); }, 2000);
+  } else {
+    document.getElementById('ai-input').value = question;
+    aiSend();
+  }
+}
+
+async function aiSend() {
+  const input = document.getElementById('ai-input');
+  const text = input.value.trim();
+  if (!text) return;
+  aiSendText(text);
+  input.value = '';
+  input.style.height = 'auto';
+}
+
+async function aiSendText(text) {
+  const btn = document.getElementById('ai-btn');
+  btn.disabled = true;
+  aiAddMsg('user', text);
+
+  if (!aiDataInjected) {
+    const ctx = aiGetContext();
+    aiHistory.push({ role: 'user', content: `Contexte PROMAMEC :\n${ctx}\n\nQuestion : ${text}` });
+  } else {
+    aiHistory.push({ role: 'user', content: text });
+  }
+
+  aiAddTyping();
+  try {
+    const reply = await aiCallAPI(aiHistory);
+    aiRemoveTyping();
+    aiHistory.push({ role: 'assistant', content: reply });
+    aiAddMsg('assistant', reply);
+  } catch(e) {
+    aiRemoveTyping();
+    aiAddMsg('assistant', `Erreur : ${e.message}
+
+Si votre clé API est incorrecte, cliquez sur <strong>Changer clé API</strong> dans le panneau de droite.`);
+  }
+  btn.disabled = false;
+}
+
+async function aiCallAPI(messages) {
+  let apiKey = localStorage.getItem('pmc_apikey') || '';
+  if (!apiKey) {
+    apiKey = prompt('Entrez votre clé API Anthropic :\n(commence par sk-ant-...)\n\nObtenez-la gratuitement sur console.anthropic.com');
+    if (!apiKey) throw new Error('Clé API manquante');
+    localStorage.setItem('pmc_apikey', apiKey.trim());
+  }
+  const SYSTEM = `Tu es un expert en ingénierie biomédicale spécialisé dans la conformité réglementaire des dispositifs médicaux (DMs) : masques chirurgicaux, charlottes, couvre-chaussures et kits médicaux.\n\nTu maîtrises : ISO 13485, MDR 2017/745, ISO 14971, EN 14683, EN 13795, ASTM F2101, ISO 10993.\n\nLors de tes analyses utilise : [OK] conforme, [ATTENTION] insuffisant, [MANQUANT] critique. Réponds en français, de façon structurée et professionnelle.`;
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey.trim(),
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1500, system: SYSTEM, messages })
+  });
+  if (res.status === 401) { localStorage.removeItem('pmc_apikey'); throw new Error('Clé API invalide — réessayez'); }
+  if (!res.ok) throw new Error('Erreur API ' + res.status);
+  const data = await res.json();
+  return data.content[0].text;
+}
+
+function aiResetKey() { localStorage.removeItem('pmc_apikey'); toast('Clé API effacée — sera demandée au prochain envoi', 'w'); }
+
+function aiClear() {
+  aiHistory = [];
+  aiDataInjected = false;
+  document.getElementById('ai-msgs').innerHTML = `<div style="background:#e8eaf6;border-radius:8px;padding:14px 16px;font-size:13px;line-height:1.6;border-left:3px solid #7986cb"><strong style="color:#3949ab">Assistant PROMAMEC</strong><br>Conversation effacée. Cliquez sur <strong>Injecter données usine</strong> pour recommencer.</div>`;
+  toast('Conversation effacée', 'w');
+}
+
+// ===================== DATABASE =====================
+const K={of:'pmc_of',mp:'pmc_mp',prod:'pmc_prod',etiq:'pmc_etiq',pf:'pmc_pf',steril:'pmc_steril',nc:'pmc_nc',labo:'pmc_labo'};
+const dg=k=>{try{return JSON.parse(localStorage.getItem(K[k]))||[];}catch{return[];}};
+const ds=(k,v)=>localStorage.setItem(K[k],JSON.stringify(v));
+const da=(k,o)=>{const a=dg(k);a.push(o);ds(k,a);};
+const dd=(k,id)=>ds(k,dg(k).filter(x=>x.id!==id));
+const du=(k,o)=>ds(k,dg(k).map(x=>x.id===o.id?o:x));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const td=()=>new Date().toISOString().slice(0,10);
+const tn=()=>new Date().toTimeString().slice(0,5);
+
+// ===================== SEED DATA =====================
+function seed(){
+  if(dg('of').length) return;
+  const I=()=>uid();
+  ds('of',[
+    {id:I(),num:'OF-2026-038',des:'Set de soins Hémodialyse SSH13',ref:'INDSSH13',lot:'S05/2026',qty:1200,dl:'2026-01-30',dd:'2026-11-30',salle:'Salle Blanche — Assemblage Kits',client:'USI — STEI',dest:'Stérilisation MDSI',av:75,status:'En cours'},
+    {id:I(),num:'OF-2026-041',des:'Calot chirurgical à lacets',ref:'CAL-PP-BL',lot:'252026',qty:12000,dl:'2026-03-09',dd:'2026-03-15',salle:'Salle Machine — Machine 2 (Calots)',client:'CHU Casablanca',dest:'Livraison directe client',av:100,status:'Quarantaine'},
+    {id:I(),num:'OF-2026-044',des:'Champ opératoire 50x75cm',ref:'CH-OP-50',lot:'CH03/2026',qty:800,dl:'2026-03-10',dd:'2026-03-20',salle:'Salle Blanche — Drappage',client:'Clinique Atlas',dest:'Stérilisation MDSI',av:40,status:'En cours'},
+    {id:I(),num:'OF-2026-035',des:'Masque chirurgical SMS IIR',ref:'MSK-IIR',lot:'M03/2026',qty:50000,dl:'2026-03-01',dd:'2026-03-08',salle:'Salle Machine — Machine 1 (Masques)',client:'Ministère Santé',dest:'Livraison directe client',av:100,status:'Livré'},
+  ]);
+  ds('mp',[
+    {id:I(),date:'2026-03-10',des:'Nonwoven SMS 25g/m²',four:'Texnovo SA',lot:'TNW-26-0310',qty:'500 kg',peremp:'2028-12-31',ofnum:'OF-2026-038',prop:'C',emb:'C',etq:'C',dec:'Conforme — Accepté en stock',rem:'',ctrl:'M. Raji B.'},
+    {id:I(),date:'2026-03-10',des:'Elastique PP 5mm',four:'Maroc Elast',lot:'EL-2026-88',qty:'200 kg',peremp:'2027-06-15',ofnum:'OF-2026-041',prop:'C',emb:'NC',etq:'C',dec:'Non-conforme — Retour fournisseur',rem:'Emballage déchiré à réception',ctrl:'M. Raji B.'},
+    {id:I(),date:'2026-03-09',des:'Nonwoven PP bleu 20g',four:'Texnovo SA',lot:'L2026-03',qty:'300 kg',peremp:'2026-03-05',ofnum:'OF-2026-044',prop:'C',emb:'C',etq:'NC',dec:'Non-conforme — Mise en quarantaine',rem:'Date péremption dépassée !',ctrl:'Mme. Chraibi H.'},
+    {id:I(),date:'2026-03-09',des:'Film polyéthylène PE50',four:'Plasvall',lot:'G-252',qty:'1560 UN',peremp:'2030-07-11',ofnum:'OF-2026-038',prop:'C',emb:'C',etq:'C',dec:'Conforme — Accepté en stock',rem:'',ctrl:'Mme. Chraibi H.'},
+    {id:I(),date:'2026-03-08',des:'Etiquette 140x90 vierge',four:'Imprimerie Atlas',lot:'191125',qty:'8000 UN',peremp:'2027-01-30',ofnum:'OF-2026-041',prop:'C',emb:'C',etq:'C',dec:'Conforme — Accepté en stock',rem:'',ctrl:'M. Tahiri S.'},
+  ]);
+  ds('prod',[
+    {id:I(),date:'2026-03-11',h:'08:30',ofnum:'OF-2026-038',salle:'Assemblage Kits',dim:'C',pre:'C',pro:'C',emb:'C',etq:'C',chef:'Mme. Lamrani N.',rem:''},
+    {id:I(),date:'2026-03-11',h:'09:30',ofnum:'OF-2026-041',salle:'Machine 2 — Calots',dim:'NC',pre:'C',pro:'C',emb:'C',etq:'NC',chef:'M. Benali K.',rem:'Soudure légèrement décalée — 3 pièces rebut'},
+    {id:I(),date:'2026-03-10',h:'10:00',ofnum:'OF-2026-035',salle:'Machine 1 — Masques',dim:'C',pre:'C',pro:'C',emb:'C',etq:'C',chef:'Mme. Benkhadra F.',rem:''},
+  ]);
+  ds('etiq',[
+    {id:I(),date:'2026-03-10',h:'14:00',ofnum:'OF-2026-041',etq:'C',qs:100,qc:20,emb:'C',vl:'Oui',ctrl:'M. Tahiri S.',rem:''},
+    {id:I(),date:'2026-03-11',h:'08:30',ofnum:'OF-2026-038',etq:'C',qs:1,qc:20,emb:'C',vl:'Oui',ctrl:'Mme. Chraibi H.',rem:''},
+  ]);
+  ds('pf',[
+    {id:I(),date:'2026-03-10',ofnum:'OF-2026-041',lot:'252026',qp:12000,qc:11980,qnc:20,dest:'Livraison directe client',visa:'Mme. Lamrani N.',status:'Libéré',rem:'20 pièces rebut soudure'},
+    {id:I(),date:'2026-03-08',ofnum:'OF-2026-035',lot:'M03/2026',qp:50000,qc:49950,qnc:50,dest:'Livraison directe client',visa:'Mme. Lamrani N.',status:'Libéré',rem:''},
+    {id:I(),date:'2026-03-11',ofnum:'OF-2026-038',lot:'S05/2026',qp:0,qc:0,qnc:0,dest:'Stérilisation MDSI',visa:'',status:'En attente libération',rem:'Production en cours'},
+  ]);
+  ds('steril',[
+    {id:I(),num:'MDSI-2026-018',lot:'LOT-252026',des:'Calot chirurgical à lacets',qty:11980,din:'2026-03-10T14:00',dend:'2026-03-10T20:00',temp:55,pres:0.8,eto:600,status:'Quarantaine'},
+    {id:I(),num:'MDSI-2026-017',lot:'LOT-M032026',des:'Set chir. standard',qty:500,din:'2026-03-08T08:00',dend:'2026-03-08T14:00',temp:55,pres:0.8,eto:600,status:'Libéré'},
+    {id:I(),num:'MDSI-2026-016',lot:'LOT-CH032026',des:'Champ opér. 50x75',qty:800,din:'2026-03-05T07:00',dend:'2026-03-05T13:00',temp:55,pres:0.8,eto:600,status:'Libéré'},
+  ]);
+  ds('nc',[
+    {id:I(),num:'NC-2026-007',date:'2026-03-09',ofnc:'L2026-03',etape:'Contrôle MP',grav:'Critique',resp:'Mme. Lamrani N.',status:'Ouverte',desc:'Date péremption dépassée — Nonwoven PP lot L2026-03',act:'Lot mis en quarantaine immédiate, fournisseur notifié'},
+    {id:I(),num:'NC-2026-006',date:'2026-03-08',ofnc:'OF-2026-038',etape:'Réception MP',grav:'Majeure',resp:'M. Raji B.',status:'En traitement',desc:'Elastique PP 5mm — Emballage non conforme fournisseur',act:'Retour fournisseur en cours'},
+    {id:I(),num:'NC-2026-005',date:'2026-03-07',ofnc:'OF-2026-035',etape:'Production',grav:'Mineure',resp:'Mme. Benkhadra F.',status:'En traitement',desc:'Machine 3 — Soudure défectueuse 2%',act:'Réglage machine effectué'},
+    {id:I(),num:'NC-2026-004',date:'2026-03-03',ofnc:'OF-2026-032',etape:'Mise en carton',grav:'Majeure',resp:'M. Tahiri S.',status:'Fermée',desc:'Mauvaise référence étiquette — Champ opér.',act:'Etiquettes reprises, retrait lot effectué'},
+  ]);
+  ds('labo',[
+    {id:I(),num:'BA-2026-049',dlib:'2026-03-08',dinc:'2026-03-06',des:'SSH08 BID',lot:'317 2026',steril:'51',j1:'Rouge orange x6',j2:'Rouge orange x6',interp:'Pas de croissance bactérienne — Stérilisation validée',visa:'Mme. Chraibi H.',dec:'Conforme — Libération autorisée'},
+    {id:I(),num:'BA-2026-050',dlib:'2026-03-09',dinc:'2026-03-07',des:'SSH08 BID',lot:'317 2025',steril:'52',j1:'Rouge orange x6',j2:'Rouge orange x6',interp:'Pas de croissance bactérienne — Stérilisation validée',visa:'Mme. Chraibi H.',dec:'Conforme — Libération autorisée'},
+    {id:I(),num:'BA-2026-048',dlib:'2026-03-07',dinc:'2026-03-05',des:'SSH10B8I Calot',lot:'CA-20881',steril:'80',j1:'Rouge orange x6',j2:'Rouge orange x6',interp:'Pas de croissance bactérienne',visa:'M. Raji B.',dec:'Conforme — Libération autorisée'},
+    {id:I(),num:'BA-2026-051',dlib:'',dinc:'2026-03-11',des:'Calot PP lacets',lot:'252026',steril:'53',j1:'En cours J1',j2:'En cours J2',interp:'Incubation en cours',visa:'',dec:"En cours d'incubation"},
+  ]);
+}
+
+// ===================== NAV =====================
+const PAGES=['dashboard','of','mp','prod','etiq','pf','steril','nc','labo','ai','vision','smq','audit','smqdash'];
+function nav(id){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.na').forEach(a=>a.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  const idx=PAGES.indexOf(id);
+  document.querySelectorAll('.na')[idx]?.classList.add('on');
+  render(id); window.scrollTo(0,0);
+}
+function render(id){
+  const fn={dashboard:rDash,of:rOF,mp:rMP,prod:rProd,etiq:rEtiq,pf:rPF,steril:rSteril,nc:rNC,labo:rLabo,ai:()=>{},vision:()=>{},smq:smqInitChapters,audit:auditShowResults,smqdash:smqdashRefresh};
+  fn[id]?.(); badges();
+}
+
+// ===================== BADGES =====================
+function badges(){
+  const of=dg('of'),mp=dg('mp'),nc=dg('nc'),steril=dg('steril'),prod=dg('prod'),pf=dg('pf'),labo=dg('labo');
+  document.getElementById('nb-of').textContent=of.filter(x=>['En cours','Quarantaine','En attente'].includes(x.status)).length;
+  document.getElementById('nb-mp').textContent=mp.filter(x=>x.dec.includes('Non')).length;
+  document.getElementById('nb-prod').textContent=prod.length;
+  document.getElementById('nb-pf').textContent=pf.filter(x=>x.status==='En attente libération').length;
+  document.getElementById('nb-steril').textContent=steril.filter(x=>x.status==='Quarantaine').length;
+  document.getElementById('nb-nc').textContent=nc.filter(x=>x.status!=='Fermée').length;
+  document.getElementById('nb-labo').textContent=labo.length;
+}
+
+// ===================== DASHBOARD =====================
+function sCls(s){return s==='En cours'?'C':s==='Quarantaine'?'QR':s==='Livré'||s==='Terminé'?'ST':s==='En attente'?'PD':'BL';}
+
+function rDash(){
+  const of=dg('of'),mp=dg('mp'),nc=dg('nc'),steril=dg('steril');
+  const ofA=of.filter(x=>['En cours','Quarantaine','En attente'].includes(x.status)).length;
+  const ncO=nc.filter(x=>x.status!=='Fermée').length;
+  const qC=steril.filter(x=>x.status==='Quarantaine').length;
+  const mpN=mp.filter(x=>x.dec.includes('Non')).length;
+  document.getElementById('dash-kpi').innerHTML=`
+    <div class="kpi a"><div class="kl">OF en cours</div><div class="kv">${ofA}</div><div class="ks">Ordres actifs</div></div>
+    <div class="kpi s"><div class="kl">Contrôles MP</div><div class="kv">${mp.length}</div><div class="ks">Dont ${mpN} NC</div></div>
+    <div class="kpi d"><div class="kl">NC ouvertes</div><div class="kv">${ncO}</div><div class="ks">À traiter</div></div>
+    <div class="kpi w"><div class="kl">Quarantaine</div><div class="kv">${qC}</div><div class="ks">Cycles en attente</div></div>`;
+
+  const ofR=of.filter(x=>x.status!=='Livré').map(x=>`<tr>
+    <td class="mono">${x.num}</td><td>${x.des.slice(0,28)}</td><td class="mono">${x.lot}</td>
+    <td><div class="sw"><div class="sb2"><div class="sf" style="width:${x.av}%"></div></div><span class="sp">${x.av}%</span></div></td>
+    <td><span class="bdg ${sCls(x.status)}">${x.status}</span></td></tr>`).join('');
+  document.getElementById('dash-of').innerHTML=ofR?`<table class="tbl"><thead><tr><th>N° OF</th><th>Produit</th><th>LOT</th><th>Avancement</th><th>Statut</th></tr></thead><tbody>${ofR}</tbody></table>`:`<div class="es">Aucun OF actif</div>`;
+
+  let al='';
+  mp.filter(x=>x.dec.includes('Non')).forEach(x=>al+=`<div class="al al-d">${x.des} — Lot ${x.lot} : ${x.dec.slice(0,30)}</div>`);
+  steril.filter(x=>x.status==='Quarantaine').forEach(x=>al+=`<div class="al al-w">Quarantaine : ${x.num} — ${x.des}</div>`);
+  nc.filter(x=>x.grav==='Critique'&&x.status==='Ouverte').forEach(x=>al+=`<div class="al al-d">${x.num} : ${x.desc.slice(0,60)}</div>`);
+  document.getElementById('dash-al').innerHTML=al||'<span style="font-size:13px;color:var(--g3)">Aucune alerte active</span>';
+
+  const all=[
+    ...dg('mp').map(x=>({t:'MP',d:x.date,txt:`${x.des} — ${x.dec.slice(0,28)}`})),
+    ...dg('prod').map(x=>({t:'PROD',d:x.date,txt:`${x.ofnum} — ${x.h} — ${x.salle}`})),
+    ...dg('nc').map(x=>({t:'NC',d:x.date,txt:`${x.num} : ${x.desc.slice(0,40)}`})),
+    ...dg('labo').map(x=>({t:'LABO',d:x.dlib||x.dinc,txt:`${x.num} — ${x.des} — ${x.dec.slice(0,20)}`})),
+  ].sort((a,b)=>b.d.localeCompare(a.d)).slice(0,10);
+  const rr=all.map(x=>`<tr><td><span class="bdg BL">${x.t}</span></td><td class="mono">${x.d}</td><td>${x.txt}</td></tr>`).join('');
+  document.getElementById('dash-rec').innerHTML=rr?`<table class="tbl"><thead><tr><th>Type</th><th>Date</th><th>Détail</th></tr></thead><tbody>${rr}</tbody></table>`:`<div class="es">Aucun enregistrement</div>`;
+}
+
+// ===================== OF =====================
+function rOF(q=''){
+  const data=q?dg('of').filter(x=>x.num.toLowerCase().includes(q.toLowerCase())||x.des.toLowerCase().includes(q.toLowerCase())):dg('of');
+  const rows=data.map(x=>`<tr>
+    <td class="mono">${x.num}</td><td>${x.des}</td><td class="mono">${x.lot}</td>
+    <td style="font-size:11px">${x.salle.split('—')[0].trim()}</td>
+    <td>${x.qty}</td><td class="mono">${x.dl}</td><td class="mono">${x.dd}</td>
+    <td style="font-size:11px">${x.dest}</td>
+    <td><div class="sw"><div class="sb2"><div class="sf" style="width:${x.av}%"></div></div><span class="sp">${x.av}%</span></div></td>
+    <td><span class="bdg ${sCls(x.status)}">${x.status}</span></td>
+    <td><div class="bg"><button class="btn bo bsm" onclick="eOF('${x.id}')">Modifier</button><button class="btn bd bsm" onclick="delOF('${x.id}')">Suppr.</button></div></td>
+  </tr>`).join('');
+  document.getElementById('of-body').innerHTML=rows||`<tr><td colspan="11"><div class="es">Aucun OF — Cliquez sur "+ Nouvel OF"</div></td></tr>`;
+}
+function sOF(){
+  const id=gv('of-id');
+  const o={id:id||uid(),num:gv('of-num'),des:gv('of-des'),ref:gv('of-ref'),lot:gv('of-lot'),qty:+gv('of-qty'),dl:gv('of-dl'),dd:gv('of-dd'),salle:gv('of-salle'),client:gv('of-client'),dest:gv('of-dest'),av:+gv('of-av'),status:gv('of-status')};
+  if(!o.num||!o.des){toast('Remplissez N° OF et désignation','d');return;}
+  id?du('of',o):da('of',o);
+  cM('m-of');rOF();badges();toast(id?'OF modifié':'OF créé','s');
+}
+function eOF(id){
+  const x=dg('of').find(o=>o.id===id);if(!x)return;
+  document.getElementById('t-of').textContent='Modifier OF — '+x.num;
+  sv('of-id',x.id);sv('of-num',x.num);sv('of-des',x.des);sv('of-ref',x.ref);sv('of-lot',x.lot);sv('of-qty',x.qty);sv('of-dl',x.dl);sv('of-dd',x.dd);sv('of-client',x.client);sv('of-av',x.av);
+  ss('of-salle',x.salle);ss('of-dest',x.dest);ss('of-status',x.status);
+  document.getElementById('m-of').classList.add('on');
+}
+function delOF(id){if(confirm('Supprimer cet OF ?')){dd('of',id);rOF();badges();toast('OF supprimé','w');}}
+
+// ===================== MP =====================
+function rMP(q=''){
+  const data=q?dg('mp').filter(x=>x.des.toLowerCase().includes(q.toLowerCase())||x.lot.includes(q)):dg('mp');
+  const rows=data.map(x=>{
+    const exp=x.peremp&&new Date(x.peremp)<new Date()?`<span style="color:var(--er);font-weight:700">${x.peremp}!</span>`:x.peremp;
+    const dc=x.dec.includes('Accepté')?'C':x.dec.includes('Non')?'NC':'PD';
+    return `<tr><td class="mono">${x.date}</td><td>${x.des}</td><td>${x.four}</td><td class="mono">${x.lot}</td><td>${x.qty}</td>
+    <td>${exp}</td><td><span class="bdg ${x.prop}">${x.prop}</span></td><td><span class="bdg ${x.emb}">${x.emb}</span></td><td><span class="bdg ${x.etq}">${x.etq}</span></td>
+    <td><span class="bdg ${dc}" style="font-size:10px">${x.dec.slice(0,20)}...</span></td>
+    <td><div class="bg"><button class="btn bo bsm" onclick="eMP('${x.id}')">Modifier</button><button class="btn bd bsm" onclick="delMP('${x.id}')">Suppr.</button></div></td></tr>`;
+  }).join('');
+  document.getElementById('mp-body').innerHTML=rows||`<tr><td colspan="11"><div class="es">Aucun contrôle MP</div></td></tr>`;
+}
+function sMP(){
+  const id=gv('mp-id');
+  const o={id:id||uid(),date:gv('mp-date'),des:gv('mp-des'),four:gv('mp-four'),lot:gv('mp-lot'),qty:gv('mp-qty'),peremp:gv('mp-peremp'),ofnum:gv('mp-of'),prop:gv('mp-prop'),emb:gv('mp-emb'),etq:gv('mp-etq'),dec:gv('mp-dec'),rem:gv('mp-rem'),ctrl:gv('mp-ctrl')};
+  if(!o.des){toast('Remplissez la désignation','d');return;}
+  id?du('mp',o):da('mp',o);
+  cM('m-mp');rMP();badges();toast(id?'Contrôle MP modifié':'Contrôle MP enregistré','s');
+}
+function eMP(id){
+  const x=dg('mp').find(o=>o.id===id);if(!x)return;
+  popOF('mp-of',x.ofnum);
+  sv('mp-id',x.id);sv('mp-date',x.date);sv('mp-des',x.des);sv('mp-four',x.four);sv('mp-lot',x.lot);sv('mp-qty',x.qty);sv('mp-peremp',x.peremp);sv('mp-rem',x.rem);sv('mp-ctrl',x.ctrl);
+  ss('mp-prop',x.prop);ss('mp-emb',x.emb);ss('mp-etq',x.etq);ss('mp-dec',x.dec);
+  document.getElementById('m-mp').classList.add('on');
+}
+function delMP(id){if(confirm('Supprimer ?')){dd('mp',id);rMP();badges();toast('Supprimé','w');}}
+
+// ===================== PROD =====================
+function rProd(){
+  const data=dg('prod');
+  const rows=data.map(x=>`<tr>
+    <td class="mono">${x.date}</td><td class="mono">${x.ofnum}</td><td>${x.salle}</td><td class="mono">${x.h}</td>
+    <td><span class="bdg ${x.dim}">${x.dim}</span></td><td><span class="bdg ${x.pre}">${x.pre}</span></td>
+    <td><span class="bdg ${x.pro}">${x.pro}</span></td><td><span class="bdg ${x.emb}">${x.emb}</span></td><td><span class="bdg ${x.etq}">${x.etq}</span></td>
+    <td>${x.chef}</td><td style="font-size:11px;max-width:110px">${x.rem||'—'}</td>
+    <td><div class="bg"><button class="btn bo bsm" onclick="eProd('${x.id}')">Modifier</button><button class="btn bd bsm" onclick="delProd('${x.id}')">Suppr.</button></div></td>
+  </tr>`).join('');
+  document.getElementById('prod-body').innerHTML=rows||`<tr><td colspan="12"><div class="es">Aucun contrôle production</div></td></tr>`;
+}
+function sProd(){
+  const id=gv('prod-id');
+  const o={id:id||uid(),date:gv('prod-date'),h:gv('prod-h'),ofnum:gv('prod-of'),salle:gv('prod-salle'),dim:gv('prod-dim'),pre:gv('prod-pre'),pro:gv('prod-pro'),emb:gv('prod-emb'),etq:gv('prod-etq'),chef:gv('prod-chef'),rem:gv('prod-rem')};
+  id?du('prod',o):da('prod',o);
+  cM('m-prod');rProd();badges();toast(id?'Modifié':'Contrôle production enregistré','s');
+}
+function eProd(id){
+  const x=dg('prod').find(o=>o.id===id);if(!x)return;
+  popOF('prod-of',x.ofnum);
+  sv('prod-id',x.id);sv('prod-date',x.date);sv('prod-h',x.h);sv('prod-chef',x.chef);sv('prod-rem',x.rem);
+  ss('prod-salle',x.salle);ss('prod-dim',x.dim);ss('prod-pre',x.pre);ss('prod-pro',x.pro);ss('prod-emb',x.emb);ss('prod-etq',x.etq);
+  document.getElementById('m-prod').classList.add('on');
+}
+function delProd(id){if(confirm('Supprimer ?')){dd('prod',id);rProd();badges();toast('Supprimé','w');}}
+
+// ===================== ETIQ =====================
+function rEtiq(){
+  const data=dg('etiq');
+  const rows=data.map(x=>`<tr>
+    <td class="mono">${x.date}</td><td class="mono">${x.ofnum}</td><td class="mono">${x.h}</td>
+    <td><span class="bdg ${x.etq}">${x.etq}</span></td><td>${x.qs}</td><td>${x.qc}</td>
+    <td><span class="bdg ${x.emb}">${x.emb}</span></td><td><span class="bdg ${x.vl==='Oui'?'C':'NC'}">${x.vl}</span></td>
+    <td>${x.ctrl}</td><td style="font-size:11px">${x.rem||'—'}</td>
+    <td><div class="bg"><button class="btn bo bsm" onclick="eEtiq('${x.id}')">Modifier</button><button class="btn bd bsm" onclick="delEtiq('${x.id}')">Suppr.</button></div></td>
+  </tr>`).join('');
+  document.getElementById('etiq-body').innerHTML=rows||`<tr><td colspan="11"><div class="es">Aucun contrôle conditionnement</div></td></tr>`;
+}
+function sEtiq(){
+  const id=gv('etiq-id');
+  const o={id:id||uid(),date:gv('etiq-date'),h:gv('etiq-h'),ofnum:gv('etiq-of'),etq:gv('etiq-etq'),qs:+gv('etiq-qs'),qc:+gv('etiq-qc'),emb:gv('etiq-emb'),vl:gv('etiq-vl'),ctrl:gv('etiq-ctrl'),rem:gv('etiq-rem')};
+  id?du('etiq',o):da('etiq',o);
+  cM('m-etiq');rEtiq();toast(id?'Modifié':'Contrôle carton enregistré','s');
+}
+function eEtiq(id){
+  const x=dg('etiq').find(o=>o.id===id);if(!x)return;
+  popOF('etiq-of',x.ofnum);
+  sv('etiq-id',x.id);sv('etiq-date',x.date);sv('etiq-h',x.h);sv('etiq-qs',x.qs);sv('etiq-qc',x.qc);sv('etiq-ctrl',x.ctrl);sv('etiq-rem',x.rem);
+  ss('etiq-etq',x.etq);ss('etiq-emb',x.emb);ss('etiq-vl',x.vl);
+  document.getElementById('m-etiq').classList.add('on');
+}
+function delEtiq(id){if(confirm('Supprimer ?')){dd('etiq',id);rEtiq();toast('Supprimé','w');}}
+
+// ===================== PF =====================
+function rPF(){
+  const data=dg('pf');
+  const rows=data.map(x=>{
+    const sc=x.status==='Libéré'?'ST':x.status==='Bloqué'?'NC':'PD';
+    return `<tr><td class="mono">${x.date}</td><td class="mono">${x.ofnum}</td><td class="mono">${x.lot}</td>
+    <td>${x.qp}</td><td style="color:var(--ok);font-weight:600">${x.qc}</td><td style="color:var(--er);font-weight:600">${x.qnc}</td>
+    <td style="font-size:11px">${x.dest}</td><td>${x.visa||'—'}</td>
+    <td><span class="bdg ${sc}">${x.status}</span></td>
+    <td><div class="bg"><button class="btn bo bsm" onclick="ePF('${x.id}')">Modifier</button><button class="btn bd bsm" onclick="delPF('${x.id}')">Suppr.</button></div></td></tr>`;
+  }).join('');
+  document.getElementById('pf-body').innerHTML=rows||`<tr><td colspan="10"><div class="es">Aucun contrôle produit fini</div></td></tr>`;
+}
+function sPF(){
+  const id=gv('pf-id');
+  const o={id:id||uid(),date:gv('pf-date'),ofnum:gv('pf-of'),lot:gv('pf-lot'),qp:+gv('pf-qp'),qc:+gv('pf-qc'),qnc:+gv('pf-qnc'),dest:gv('pf-dest'),visa:gv('pf-visa'),status:gv('pf-status'),rem:gv('pf-rem')};
+  id?du('pf',o):da('pf',o);
+  cM('m-pf');rPF();badges();toast(id?'PF modifié':'Contrôle PF enregistré','s');
+}
+function ePF(id){
+  const x=dg('pf').find(o=>o.id===id);if(!x)return;
+  popOF('pf-of',x.ofnum);
+  sv('pf-id',x.id);sv('pf-date',x.date);sv('pf-lot',x.lot);sv('pf-qp',x.qp);sv('pf-qc',x.qc);sv('pf-qnc',x.qnc);sv('pf-visa',x.visa);sv('pf-rem',x.rem);
+  ss('pf-dest',x.dest);ss('pf-status',x.status);
+  document.getElementById('m-pf').classList.add('on');
+}
+function delPF(id){if(confirm('Supprimer ?')){dd('pf',id);rPF();badges();toast('Supprimé','w');}}
+
+// ===================== STERIL =====================
+function rSteril(){
+  const data=dg('steril');
+  const inQ=data.filter(x=>x.status==='Quarantaine');
+  let qh='';
+  inQ.forEach(x=>{
+    const eq=new Date(new Date(x.dend).getTime()+48*3600000);
+    const rem=eq-new Date();
+    const h=Math.max(0,Math.floor(rem/3600000));
+    const m=Math.max(0,Math.floor((rem%3600000)/60000));
+    qh+=`<div class="qbox">
+      <div><div style="font-size:10px;font-weight:700;color:#3949ab;text-transform:uppercase;letter-spacing:.1em">Quarantaine active</div>
+      <div style="font-size:14px;font-weight:700;color:#1a237e;font-family:'IBM Plex Mono',monospace">${x.num} — ${x.des}</div>
+      <div style="font-size:11px;color:#5c6bc0;margin-top:3px">LOT ${x.lot} — Fin quarantaine : ${eq.toLocaleDateString('fr-FR')} ${eq.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div></div>
+      <div style="text-align:right"><div class="qv">${h}h ${String(m).padStart(2,'0')}m</div>
+      <div style="font-size:11px;color:#5c6bc0">Temps restant</div>
+      <button class="btn bs bsm mt8" onclick="libQ('${x.id}')">Libérer</button></div>
+    </div>`;
+  });
+  document.getElementById('st-q').innerHTML=qh;
+
+  const rows=data.map(x=>{
+    const eq=new Date(new Date(x.dend).getTime()+48*3600000);
+    const sc=x.status==='Libéré'?'ST':x.status==='Quarantaine'?'QR':'NC';
+    return `<tr><td class="mono">${x.num}</td><td class="mono">${x.lot}</td><td>${x.des}</td><td>${x.qty}</td>
+    <td class="mono">${(x.din||'').replace('T',' ')}</td><td class="mono">${(x.dend||'').replace('T',' ')}</td>
+    <td class="mono">${eq.toLocaleDateString('fr-FR')} ${eq.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</td>
+    <td>${x.temp}°C</td><td>${x.pres} bar</td>
+    <td><span class="bdg ${sc}">${x.status}</span></td>
+    <td><div class="bg"><button class="btn bo bsm" onclick="eSteril('${x.id}')">Modifier</button><button class="btn bd bsm" onclick="delSteril('${x.id}')">Suppr.</button></div></td></tr>`;
+  }).join('');
+  document.getElementById('steril-body').innerHTML=rows||`<tr><td colspan="11"><div class="es">Aucun cycle enregistré</div></td></tr>`;
+}
+function libQ(id){if(confirm('Libérer ce lot de quarantaine ?')){du('steril',{...dg('steril').find(x=>x.id===id),status:'Libéré'});rSteril();badges();toast('Lot libéré','s');}}
+function sSteril(){
+  const id=gv('steril-id');
+  const o={id:id||uid(),num:gv('st-num'),lot:gv('st-lot'),des:gv('st-des'),qty:+gv('st-qty'),din:gv('st-in'),dend:gv('st-end'),temp:+gv('st-temp'),pres:+gv('st-pres'),eto:+gv('st-eto'),status:gv('st-status')};
+  if(!o.num){toast('Remplissez le N° cycle','d');return;}
+  id?du('steril',o):da('steril',o);
+  cM('m-steril');rSteril();badges();toast(id?'Cycle modifié':'Cycle enregistré','s');
+}
+function eSteril(id){
+  const x=dg('steril').find(o=>o.id===id);if(!x)return;
+  sv('steril-id',x.id);sv('st-num',x.num);sv('st-lot',x.lot);sv('st-des',x.des);sv('st-qty',x.qty);sv('st-in',x.din);sv('st-end',x.dend);sv('st-temp',x.temp);sv('st-pres',x.pres);sv('st-eto',x.eto);ss('st-status',x.status);
+  document.getElementById('m-steril').classList.add('on');
+}
+function delSteril(id){if(confirm('Supprimer ?')){dd('steril',id);rSteril();badges();toast('Supprimé','w');}}
+
+// ===================== NC =====================
+function rNC(q=''){
+  const data=q?dg('nc').filter(x=>x.num.includes(q)||x.desc.toLowerCase().includes(q.toLowerCase())):dg('nc');
+  const all=dg('nc');
+  const o=all.filter(x=>x.status==='Ouverte').length,e=all.filter(x=>x.status==='En traitement').length,f=all.filter(x=>x.status==='Fermée').length;
+  document.getElementById('nc-kpi').innerHTML=`
+    <div class="kpi d"><div class="kl">Ouvertes</div><div class="kv">${o}</div></div>
+    <div class="kpi w"><div class="kl">En traitement</div><div class="kv">${e}</div></div>
+    <div class="kpi s"><div class="kl">Fermées</div><div class="kv">${f}</div></div>
+    <div class="kpi a"><div class="kl">Total</div><div class="kv">${all.length}</div></div>`;
+  const rows=data.map(x=>{
+    const gc=x.grav==='Critique'?'NC':x.grav==='Majeure'?'PD':'BL';
+    const sc=x.status==='Ouverte'?'NC':x.status==='Fermée'?'C':'PD';
+    return `<tr><td class="mono">${x.num}</td><td class="mono">${x.date}</td><td class="mono">${x.ofnc}</td>
+    <td style="font-size:12px;max-width:150px">${x.desc}</td><td>${x.etape}</td>
+    <td><span class="bdg ${gc}">${x.grav}</span></td><td>${x.resp}</td>
+    <td style="font-size:11px;max-width:110px">${x.act||'—'}</td>
+    <td><span class="bdg ${sc}">${x.status}</span></td>
+    <td><div class="bg"><button class="btn bo bsm" onclick="eNC('${x.id}')">Modifier</button><button class="btn bd bsm" onclick="delNC('${x.id}')">Suppr.</button></div></td></tr>`;
+  }).join('');
+  document.getElementById('nc-body').innerHTML=rows||`<tr><td colspan="10"><div class="es">Aucune non-conformité</div></td></tr>`;
+}
+function sNC(){
+  const id=gv('nc-id');
+  const o={id:id||uid(),num:gv('nc-num'),date:gv('nc-date'),ofnc:gv('nc-of'),etape:gv('nc-etape'),grav:gv('nc-grav'),resp:gv('nc-resp'),status:gv('nc-status'),desc:gv('nc-desc'),act:gv('nc-act')};
+  if(!o.num){toast('Remplissez le N° NC','d');return;}
+  id?du('nc',o):da('nc',o);
+  cM('m-nc');rNC();badges();toast(id?'NC modifiée':'NC déclarée','s');
+}
+function eNC(id){
+  const x=dg('nc').find(o=>o.id===id);if(!x)return;
+  sv('nc-id',x.id);sv('nc-num',x.num);sv('nc-date',x.date);sv('nc-of',x.ofnc);sv('nc-resp',x.resp);sv('nc-desc',x.desc);sv('nc-act',x.act);
+  ss('nc-etape',x.etape);ss('nc-grav',x.grav);ss('nc-status',x.status);
+  document.getElementById('m-nc').classList.add('on');
+}
+function delNC(id){if(confirm('Supprimer cette NC ?')){dd('nc',id);rNC();badges();toast('NC supprimée','w');}}
+
+// ===================== LABO =====================
+function rLabo(){
+  const data=dg('labo');
+  const rows=data.map(x=>{
+    const dc=x.dec.includes('Conforme —')?'C':x.dec.includes('Non')?'NC':'PD';
+    return `<tr><td class="mono">${x.num}</td><td class="mono">${x.dlib||'—'}</td><td>${x.des}</td>
+    <td class="mono">${x.lot}</td><td class="mono">${x.steril}</td>
+    <td style="font-size:11px">${x.j1}</td><td style="font-size:11px">${x.j2}</td>
+    <td style="font-size:11px;max-width:120px">${x.interp}</td><td>${x.visa||'—'}</td>
+    <td><span class="bdg ${dc}" style="font-size:10px">${x.dec.slice(0,18)}...</span></td>
+    <td><div class="bg"><button class="btn bo bsm" onclick="eLabo('${x.id}')">Modifier</button><button class="btn bd bsm" onclick="delLabo('${x.id}')">Suppr.</button></div></td></tr>`;
+  }).join('');
+  document.getElementById('labo-body').innerHTML=rows||`<tr><td colspan="11"><div class="es">Aucun bulletin enregistré</div></td></tr>`;
+}
+function sLabo(){
+  const id=gv('labo-id');
+  const o={id:id||uid(),num:gv('lb-num'),dlib:gv('lb-dlib'),dinc:gv('lb-dinc'),des:gv('lb-des'),lot:gv('lb-lot'),steril:gv('lb-steril'),j1:gv('lb-j1'),j2:gv('lb-j2'),interp:gv('lb-interp'),visa:gv('lb-visa'),dec:gv('lb-dec')};
+  if(!o.num){toast('Remplissez le N° bulletin','d');return;}
+  id?du('labo',o):da('labo',o);
+  cM('m-labo');rLabo();badges();toast(id?'Bulletin modifié':'Bulletin BA06-PSR03 enregistré','s');
+}
+function eLabo(id){
+  const x=dg('labo').find(o=>o.id===id);if(!x)return;
+  sv('labo-id',x.id);sv('lb-num',x.num);sv('lb-dlib',x.dlib);sv('lb-dinc',x.dinc);sv('lb-des',x.des);sv('lb-lot',x.lot);sv('lb-steril',x.steril);sv('lb-j1',x.j1);sv('lb-j2',x.j2);sv('lb-interp',x.interp);sv('lb-visa',x.visa);ss('lb-dec',x.dec);
+  document.getElementById('m-labo').classList.add('on');
+}
+function delLabo(id){if(confirm('Supprimer ce bulletin ?')){dd('labo',id);rLabo();badges();toast('Supprimé','w');}}
+
+// ===================== HELPERS =====================
+const gv=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
+const sv=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v??'';};
+function ss(id,val){const e=document.getElementById(id);if(!e)return;for(let i=0;i<e.options.length;i++){if(e.options[i].value===val||e.options[i].text===val){e.selectedIndex=i;return;}}}
+function popOF(sid,sel){
+  const el=document.getElementById(sid);if(!el)return;
+  const ofs=dg('of');
+  el.innerHTML=ofs.length?ofs.map(x=>`<option value="${x.num}"${x.num===sel?' selected':''}>${x.num} — ${x.des}</option>`).join(''):'<option>Aucun OF</option>';
+}
+
+// MODAL OPEN
+function oM(id){
+  // populate OF selects
+  const mp={'m-mp':'mp-of','m-prod':'prod-of','m-etiq':'etiq-of','m-pf':'pf-of'};
+  if(mp[id]) popOF(mp[id],'');
+  // reset hidden id
+  const hids={of:'of-id',mp:'mp-id',prod:'prod-id',etiq:'etiq-id',pf:'pf-id',steril:'steril-id',nc:'nc-id',labo:'labo-id'};
+  const key=id.replace('m-','');
+  const hi=document.getElementById(hids[key]);if(hi)hi.value='';
+  // default dates/times
+  document.querySelectorAll('#'+id+' input[type="date"]').forEach(e=>{if(!e.value)e.value=td();});
+  document.querySelectorAll('#'+id+' input[type="time"]').forEach(e=>{if(!e.value)e.value=tn();});
+  document.getElementById(id).classList.add('on');
+}
+function cM(id){
+  document.getElementById(id).classList.remove('on');
+  ['of-id','mp-id','prod-id','etiq-id','pf-id','steril-id','nc-id','labo-id'].forEach(h=>{const e=document.getElementById(h);if(e)e.value='';});
+}
+document.querySelectorAll('.mov').forEach(m=>m.addEventListener('click',function(e){if(e.target===this)cM(this.id);}));
+
+// TOAST
+function toast(msg,type){
+  const c=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className='toast '+(type||'');t.textContent=msg;c.appendChild(t);
+  setTimeout(()=>t.classList.add('on'),10);
+  setTimeout(()=>{t.classList.remove('on');setTimeout(()=>t.remove(),300);},3000);
+}
+
+// EXPORT
+function exportAll(){
+  const data={};Object.keys(K).forEach(k=>data[k]=dg(k));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download='promamec_db_'+td()+'.json';a.click();
+  toast('Export JSON téléchargé','s');
+}
+function resetAll(){Object.values(K).forEach(k=>localStorage.removeItem(k));seed();rDash();badges();toast('Données réinitialisées','w');}
+
+// CLOCK
+function tick(){document.getElementById('clk').textContent=new Date().toLocaleDateString('fr-FR')+'  '+new Date().toLocaleTimeString('fr-FR');}
+setInterval(tick,1000);tick();
+setInterval(()=>{if(document.getElementById('pg-steril').classList.contains('on'))rSteril();},60000);
+
+// INIT
+seed();rDash();badges();
+
+// ==================== LOGIN & ROLES SYSTEM ====================
+const ROLES = {
+  operateur:   { pwd:'1234',    label:'Opérateur de production', color:'#2e7d32', dot:'OP',
+    pages:['dashboard','prod','etiq'],
+    nav_labels:['Vue d\'ensemble','Contrôle production','Étiquettes & Carton'] },
+  qualite:     { pwd:'qc2024',  label:'Responsable Qualité',     color:'#1565c0', dot:'QC',
+    pages:['dashboard','mp','nc','labo','pf','vision','ai','audit','smqdash'],
+    nav_labels:['Vue d\'ensemble','Matières premières','Non-conformités','Indicateurs Bio.','Produit fini','Contrôle Vision IA','Assistant IA','Audit ISO 13485','Tableau SMQ'] },
+  production:  { pwd:'prod2024',label:'Responsable Production',  color:'#e65100', dot:'PR',
+    pages:['dashboard','of','prod','etiq','pf','steril','nc'],
+    nav_labels:['Vue d\'ensemble','Ordres de fabrication','Contrôle production','Étiquettes & Carton','Produit fini','Stérilisation','Non-conformités'] },
+  labo:        { pwd:'labo2024',label:'Chargée de Laboratoire',  color:'#6a1b9a', dot:'LA',
+    pages:['dashboard','labo','steril','nc'],
+    nav_labels:['Vue d\'ensemble','Indicateurs Bio.','MDSI & Quarantaine','Non-conformités'] },
+  directrice:  { pwd:'admin2024',label:'Directrice Générale',    color:'#4B95C7', dot:'DG',
+    pages:['dashboard','of','mp','prod','etiq','pf','steril','nc','labo','ai','vision','smq','audit','smqdash'],
+    nav_labels:null }
+};
+
+let currentRole = null;
+let selectedRole = null;
+
+function selectRole(r) {
+  selectedRole = r;
+  document.querySelectorAll('.role-card').forEach(c => c.classList.remove('sel'));
+  document.getElementById('rc-'+r)?.classList.add('sel');
+  document.getElementById('login-pwd').focus();
+}
+
+function doLogin() {
+  if (!selectedRole) { showLoginErr('Sélectionnez un profil.'); return; }
+  const pwd = document.getElementById('login-pwd').value;
+  const role = ROLES[selectedRole];
+  if (pwd !== role.pwd) { showLoginErr('Mot de passe incorrect. Réessayez.'); return; }
+  currentRole = selectedRole;
+  applyRole(currentRole);
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('login-pwd').value = '';
+  toast('Bienvenue, ' + role.label + ' !', 's');
+}
+
+function showLoginErr(msg) {
+  const el = document.getElementById('login-err');
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+
+function doLogout() {
+  if (!confirm('Se déconnecter ?')) return;
+  currentRole = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-pwd').value = '';
+  selectedRole = null;
+  document.querySelectorAll('.role-card').forEach(c => c.classList.remove('sel'));
+}
+
+function applyRole(roleKey) {
+  const role = ROLES[roleKey];
+
+  // Update header
+  document.getElementById('user-name').textContent = role.label;
+  document.getElementById('user-dot').textContent = role.dot;
+  document.getElementById('user-dot').style.background = role.color;
+  document.getElementById('hdr-role-tag').textContent = 'Connecté : ' + role.label;
+
+  // Show/hide nav items based on allowed pages
+  const allNavLinks = document.querySelectorAll('.na');
+  const allPages = ['dashboard','of','mp','prod','etiq','pf','steril','nc','labo','ai','vision','smq','audit','smqdash'];
+
+  allNavLinks.forEach((link, i) => {
+    const pageId = allPages[i];
+    if (!pageId) return;
+    if (role.pages.includes(pageId)) {
+      link.style.display = 'flex';
+    } else {
+      link.style.display = 'none';
+    }
+  });
+
+  // Hide section headers if all pages in section hidden
+  updateNavSections();
+
+  // Show directrice dashboard if DG, otherwise go to first allowed page
+  if (roleKey === 'directrice') {
+    nav('dashboard');
+    showDGDashboard();
+  } else {
+    nav(role.pages[0]);
+  }
+}
+
+function updateNavSections() {
+  // Hide section labels if all links below them are hidden
+  document.querySelectorAll('.sbt').forEach(sbt => {
+    let next = sbt.nextElementSibling;
+    let hasVisible = false;
+    while (next && !next.classList.contains('sbt')) {
+      if (next.style.display !== 'none') hasVisible = true;
+      next = next.nextElementSibling;
+    }
+    sbt.style.display = hasVisible ? '' : 'none';
+  });
+}
+
+// ==================== DIRECTRICE DASHBOARD ====================
+function showDGDashboard() {
+  const of = dg('of'), mp = dg('mp'), nc = dg('nc'), steril = dg('steril'), pf = dg('pf'), labo = dg('labo');
+  const ncOpen = nc.filter(x=>x.status!=='Fermée').length;
+  const ncCrit = nc.filter(x=>x.grav==='Critique'&&x.status!=='Fermée').length;
+  const quar = steril.filter(x=>x.status==='Quarantaine').length;
+  const ofActive = of.filter(x=>['En cours','En attente'].includes(x.status)).length;
+  const pfWait = pf.filter(x=>x.status==='En attente libération').length;
+  const audit = JSON.parse(localStorage.getItem('pmc_audit')||'null');
+
+  // Inject executive KPIs into dashboard
+  const dashEl = document.getElementById('pg-dashboard');
+  const execBanner = document.getElementById('dg-exec-banner');
+  if (execBanner) execBanner.remove();
+
+  const banner = document.createElement('div');
+  banner.id = 'dg-exec-banner';
+  banner.innerHTML = `
+    <div style="background:linear-gradient(135deg,#e8f4fd,#f0f8ff);border:1.5px solid var(--pl);border-radius:10px;padding:20px 24px;margin-bottom:20px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div>
+          <div style="font-size:16px;font-weight:700;color:var(--p)">Vue Executive — Directrice Générale</div>
+          <div style="font-size:12px;color:var(--g3)">Tableau de bord consolidé · ${new Date().toLocaleDateString('fr-FR')}</div>
+        </div>
+        <button class="btn bp bsm" onclick="generateDGReport()">Rapport mensuel IA</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+        <div style="background:#fff;border-radius:8px;padding:12px 14px;border-left:4px solid var(--p)">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--g3)">OF actifs</div>
+          <div style="font-size:26px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:var(--p)">${ofActive}</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:12px 14px;border-left:4px solid ${ncCrit>0?'var(--er)':'var(--ok)'}">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--g3)">NC critiques</div>
+          <div style="font-size:26px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:${ncCrit>0?'var(--er)':'var(--ok)'}">${ncCrit}</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:12px 14px;border-left:4px solid ${quar>0?'var(--wa)':'var(--ok)'}">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--g3)">Quarantaine</div>
+          <div style="font-size:26px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:${quar>0?'var(--wa)':'var(--ok)'}">${quar}</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:12px 14px;border-left:4px solid ${pfWait>0?'var(--wa)':'var(--ok)'}">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--g3)">PF en attente</div>
+          <div style="font-size:26px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:${pfWait>0?'var(--wa)':'var(--ok)'}">${pfWait}</div>
+        </div>
+        <div style="background:#fff;border-radius:8px;padding:12px 14px;border-left:4px solid ${audit?'var(--p)':'var(--g4)'}">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--g3)">Score SMQ</div>
+          <div style="font-size:26px;font-weight:700;font-family:'IBM Plex Mono',monospace;color:var(--p)">${audit?audit.globalScore+'%':'—'}</div>
+        </div>
+      </div>
+      ${ncCrit>0?`<div style="background:var(--erb);border-left:4px solid var(--er);border-radius:4px;padding:10px 14px;margin-top:12px;font-size:12.5px;color:var(--er);font-weight:600">ALERTE — ${ncCrit} non-conformité(s) critique(s) ouverte(s) nécessitent votre attention immédiate.</div>`:''}
+    </div>
+    <div id="dg-report-result"></div>`;
+  dashEl.insertBefore(banner, dashEl.firstChild);
+}
+
+async function generateDGReport() {
+  const btn = event.target;
+  btn.textContent = 'Génération...'; btn.disabled = true;
+  const of=dg('of'),mp=dg('mp'),nc=dg('nc'),steril=dg('steril'),pf=dg('pf'),labo=dg('labo');
+  const audit=JSON.parse(localStorage.getItem('pmc_audit')||'null');
+  const ctx = `Usine PROMAMEC — Rapport mensuel ${new Date().toLocaleDateString('fr-FR')}\nOF actifs: ${of.filter(x=>x.status==='En cours').length}\nNC ouvertes: ${nc.filter(x=>x.status!=='Fermée').length} dont ${nc.filter(x=>x.grav==='Critique'&&x.status!=='Fermée').length} critiques\nLots quarantaine: ${steril.filter(x=>x.status==='Quarantaine').length}\nScore SMQ: ${audit?audit.globalScore+'%':'Non évalué'}`;
+  try {
+    const reply = await callAI([{role:'user',content:`Tu es conseiller qualité d'une directrice générale d'usine de DMs.\n\n${ctx}\n\nRédige un rapport mensuel exécutif concis avec:\n1. BILAN DU MOIS (3 phrases)\n2. INDICATEURS CLÉS (commentaire sur chaque chiffre)\n3. POINTS DE VIGILANCE (risques à surveiller)\n4. DÉCISIONS RECOMMANDÉES À LA DIRECTION (2-3 actions)\n5. PERSPECTIVE PROCHAINE PÉRIODE`}]);
+    document.getElementById('dg-report-result').innerHTML = `<div class="card" style="margin-top:0"><div class="ch"><h2>Rapport mensuel — généré par IA</h2><span style="font-size:11px;color:var(--g3)">${new Date().toLocaleDateString('fr-FR')}</span></div><div class="cb"><div style="white-space:pre-line;font-size:13px;line-height:1.8">${reply.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div></div></div>`;
+  } catch(e) { toast('Erreur : ' + e.message, 'd'); }
+  btn.textContent = 'Rapport mensuel IA'; btn.disabled = false;
+}
+
+</script>
+
+<script>
+// ===== SYNCHRONISATION MYSQL EN ARRIÈRE-PLAN =====
+const API_URL = "http://127.0.0.1:8000";
+
+async function syncToMySQL(table, action, data) {
+  const routes = {
+    of:'/api/of', mp:'/api/mp', prod:'/api/prod',
+    etiq:'/api/etiq', pf:'/api/pf', steril:'/api/steril',
+    nc:'/api/nc', labo:'/api/labo'
+  };
+  const route = routes[table];
+  if (!route) return;
+  
+  try {
+    if (action === 'create') {
+      await fetch(API_URL + route, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+    } else if (action === 'update') {
+      await fetch(API_URL + route + '/' + data.id, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      });
+    } else if (action === 'delete') {
+      await fetch(API_URL + route + '/' + data, {
+        method: 'DELETE'
+      });
+    }
+  } catch(e) {
+    console.log('MySQL sync (background):', e.message);
+  }
+}
+
+// Intercepter les fonctions de sauvegarde existantes
+const _origDA = da;
+const _origDU = du;
+const _origDD = dd;
+
+// Override da (add)
+window.da = function(k, o) {
+  _origDA(k, o);
+  syncToMySQL(k, 'create', o);
+};
+
+// Override du (update)
+window.du = function(k, o) {
+  _origDU(k, o);
+  syncToMySQL(k, 'update', o);
+};
+
+// Override dd (delete)
+window.dd = function(k, id) {
+  _origDD(k, id);
+  syncToMySQL(k, 'delete', id);
+};
+
+console.log('MySQL sync layer activé — données sauvegardées dans localStorage ET MySQL');
+</script>
+
+</body>
+</html>
