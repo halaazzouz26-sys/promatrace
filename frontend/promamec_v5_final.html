@@ -1344,15 +1344,25 @@ function aiClear() {
 }
 
 // ===================== DATABASE =====================
-const K={of:'pmc_of',mp:'pmc_mp',prod:'pmc_prod',etiq:'pmc_etiq',pf:'pmc_pf',steril:'pmc_steril',nc:'pmc_nc',labo:'pmc_labo'};
-const dg=k=>{try{return JSON.parse(localStorage.getItem(K[k]))||[];}catch{return[];}};
-const ds=(k,v)=>localStorage.setItem(K[k],JSON.stringify(v));
-const da=(k,o)=>{const a=dg(k);a.push(o);ds(k,a);};
-const dd=(k,id)=>ds(k,dg(k).filter(x=>x.id!==id));
-const du=(k,o)=>ds(k,dg(k).map(x=>x.id===o.id?o:x));
+// ===== API MYSQL BACKEND =====
+const API_URL = "http://127.0.0.1:8000";
+const ROUTE={of:'/api/of',mp:'/api/mp',prod:'/api/prod',etiq:'/api/etiq',pf:'/api/pf',steril:'/api/steril',nc:'/api/nc',labo:'/api/labo'};
+const _cache={};
+async function apiCall(method,endpoint,data=null){
+  const opt={method,headers:{'Content-Type':'application/json'}};
+  if(data) opt.body=JSON.stringify(data);
+  try{const r=await fetch(`${API_URL}${endpoint}`,opt);if(!r.ok)throw new Error();return await r.json();}
+  catch(e){console.warn('API Error:',endpoint);return null;}
+}
+async function dg(k){const r=await apiCall('GET',ROUTE[k]);if(r)_cache[k]=r;return r||_cache[k]||[];}
+async function da(k,o){return await apiCall('POST',ROUTE[k],o);}
+async function dd(k,id){return await apiCall('DELETE',`${ROUTE[k]}/${id}`);}
+async function du(k,o){return await apiCall('PUT',`${ROUTE[k]}/${o.id}`,o);}
+const ds=(k,v)=>localStorage.setItem('pmc_'+k,JSON.stringify(v));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const td=()=>new Date().toISOString().slice(0,10);
 const tn=()=>new Date().toTimeString().slice(0,5);
+// ===== FIN API ====
 
 // ===================== SEED DATA =====================
 function seed(){
@@ -1414,13 +1424,13 @@ function nav(id){
   document.querySelectorAll('.na')[idx]?.classList.add('on');
   render(id); window.scrollTo(0,0);
 }
-function render(id){
+async function render(id){
   const fn={dashboard:rDash,of:rOF,mp:rMP,prod:rProd,etiq:rEtiq,pf:rPF,steril:rSteril,nc:rNC,labo:rLabo,ai:()=>{},vision:()=>{},smq:smqInitChapters,audit:auditShowResults,smqdash:smqdashRefresh};
   fn[id]?.(); badges();
 }
 
 // ===================== BADGES =====================
-function badges(){
+async function badges(){
   const of=dg('of'),mp=dg('mp'),nc=dg('nc'),steril=dg('steril'),prod=dg('prod'),pf=dg('pf'),labo=dg('labo');
   document.getElementById('nb-of').textContent=of.filter(x=>['En cours','Quarantaine','En attente'].includes(x.status)).length;
   document.getElementById('nb-mp').textContent=mp.filter(x=>x.dec.includes('Non')).length;
@@ -1434,7 +1444,7 @@ function badges(){
 // ===================== DASHBOARD =====================
 function sCls(s){return s==='En cours'?'C':s==='Quarantaine'?'QR':s==='Livré'||s==='Terminé'?'ST':s==='En attente'?'PD':'BL';}
 
-function rDash(){
+async function rDash(){
   const of=dg('of'),mp=dg('mp'),nc=dg('nc'),steril=dg('steril');
   const ofA=of.filter(x=>['En cours','Quarantaine','En attente'].includes(x.status)).length;
   const ncO=nc.filter(x=>x.status!=='Fermée').length;
@@ -1469,7 +1479,7 @@ function rDash(){
 }
 
 // ===================== OF =====================
-function rOF(q=''){
+async function rOF(q=''){
   const data=q?dg('of').filter(x=>x.num.toLowerCase().includes(q.toLowerCase())||x.des.toLowerCase().includes(q.toLowerCase())):dg('of');
   const rows=data.map(x=>`<tr>
     <td class="mono">${x.num}</td><td>${x.des}</td><td class="mono">${x.lot}</td>
@@ -1482,12 +1492,13 @@ function rOF(q=''){
   </tr>`).join('');
   document.getElementById('of-body').innerHTML=rows||`<tr><td colspan="11"><div class="es">Aucun OF — Cliquez sur "+ Nouvel OF"</div></td></tr>`;
 }
-function sOF(){
+async function sOF(){
   const id=gv('of-id');
-  const o={id:id||uid(),num:gv('of-num'),des:gv('of-des'),ref:gv('of-ref'),lot:gv('of-lot'),qty:+gv('of-qty'),dl:gv('of-dl'),dd:gv('of-dd'),salle:gv('of-salle'),client:gv('of-client'),dest:gv('of-dest'),av:+gv('of-av'),status:gv('of-status')};
-  if(!o.num||!o.des){toast('Remplissez N° OF et désignation','d');return;}
-  id?du('of',o):da('of',o);
-  cM('m-of');rOF();badges();toast(id?'OF modifié':'OF créé','s');
+  const o={id:id||uid(),num:gv('of-num'),designation:gv('of-des'),reference:gv('of-ref'),lot:gv('of-lot'),quantite:+gv('of-qty'),date_lancement:gv('of-dl'),date_due:gv('of-dd'),salle:gv('of-salle'),client:gv('of-client'),destination:gv('of-dest'),avancement:+gv('of-av'),statut:gv('of-status')};
+  if(!o.num||!o.designation){toast('Remplissez N° OF et désignation','d');return;}
+  const r=id?await du('of',o):await da('of',o);
+  if(r){cM('m-of');await rOF();badges();toast(id?'OF modifié':'OF créé ✓','s');}
+  else toast('Erreur connexion backend','d');
 }
 function eOF(id){
   const x=dg('of').find(o=>o.id===id);if(!x)return;
@@ -1499,7 +1510,7 @@ function eOF(id){
 function delOF(id){if(confirm('Supprimer cet OF ?')){dd('of',id);rOF();badges();toast('OF supprimé','w');}}
 
 // ===================== MP =====================
-function rMP(q=''){
+async function rMP(q=''){
   const data=q?dg('mp').filter(x=>x.des.toLowerCase().includes(q.toLowerCase())||x.lot.includes(q)):dg('mp');
   const rows=data.map(x=>{
     const exp=x.peremp&&new Date(x.peremp)<new Date()?`<span style="color:var(--er);font-weight:700">${x.peremp}!</span>`:x.peremp;
@@ -1511,12 +1522,13 @@ function rMP(q=''){
   }).join('');
   document.getElementById('mp-body').innerHTML=rows||`<tr><td colspan="11"><div class="es">Aucun contrôle MP</div></td></tr>`;
 }
-function sMP(){
+async function sMP(){
   const id=gv('mp-id');
-  const o={id:id||uid(),date:gv('mp-date'),des:gv('mp-des'),four:gv('mp-four'),lot:gv('mp-lot'),qty:gv('mp-qty'),peremp:gv('mp-peremp'),ofnum:gv('mp-of'),prop:gv('mp-prop'),emb:gv('mp-emb'),etq:gv('mp-etq'),dec:gv('mp-dec'),rem:gv('mp-rem'),ctrl:gv('mp-ctrl')};
-  if(!o.des){toast('Remplissez la désignation','d');return;}
-  id?du('mp',o):da('mp',o);
-  cM('m-mp');rMP();badges();toast(id?'Contrôle MP modifié':'Contrôle MP enregistré','s');
+  const o={id:id||uid(),date_controle:gv('mp-date'),designation:gv('mp-des'),fournisseur:gv('mp-four'),numero_lot:gv('mp-lot'),quantite:gv('mp-qty'),date_peremption:gv('mp-peremp'),of_num:gv('mp-of'),proprete:gv('mp-prop'),emballage:gv('mp-emb'),etiquetage:gv('mp-etq'),decision:gv('mp-dec'),remarques:gv('mp-rem'),controleur:gv('mp-ctrl')};
+  if(!o.designation){toast('Remplissez la désignation','d');return;}
+  const r=id?await du('mp',o):await da('mp',o);
+  if(r){cM('m-mp');await rMP();badges();toast(id?'MP modifié':'Contrôle MP enregistré ✓','s');}
+  else toast('Erreur connexion backend','d');
 }
 function eMP(id){
   const x=dg('mp').find(o=>o.id===id);if(!x)return;
@@ -1528,7 +1540,7 @@ function eMP(id){
 function delMP(id){if(confirm('Supprimer ?')){dd('mp',id);rMP();badges();toast('Supprimé','w');}}
 
 // ===================== PROD =====================
-function rProd(){
+async function rProd(){
   const data=dg('prod');
   const rows=data.map(x=>`<tr>
     <td class="mono">${x.date}</td><td class="mono">${x.ofnum}</td><td>${x.salle}</td><td class="mono">${x.h}</td>
@@ -1539,11 +1551,12 @@ function rProd(){
   </tr>`).join('');
   document.getElementById('prod-body').innerHTML=rows||`<tr><td colspan="12"><div class="es">Aucun contrôle production</div></td></tr>`;
 }
-function sProd(){
+async function sProd(){
   const id=gv('prod-id');
-  const o={id:id||uid(),date:gv('prod-date'),h:gv('prod-h'),ofnum:gv('prod-of'),salle:gv('prod-salle'),dim:gv('prod-dim'),pre:gv('prod-pre'),pro:gv('prod-pro'),emb:gv('prod-emb'),etq:gv('prod-etq'),chef:gv('prod-chef'),rem:gv('prod-rem')};
-  id?du('prod',o):da('prod',o);
-  cM('m-prod');rProd();badges();toast(id?'Modifié':'Contrôle production enregistré','s');
+  const o={id:id||uid(),date_controle:gv('prod-date'),heure:gv('prod-h'),of_num:gv('prod-of'),salle:gv('prod-salle'),dimensions:gv('prod-dim'),presence_elements:gv('prod-pre'),proprete:gv('prod-pro'),emballage:gv('prod-emb'),etiquetage:gv('prod-etq'),chef_equipe:gv('prod-chef'),remarques:gv('prod-rem')};
+  const r=id?await du('prod',o):await da('prod',o);
+  if(r){cM('m-prod');await rProd();badges();toast(id?'Modifié':'Contrôle production enregistré ✓','s');}
+  else toast('Erreur connexion backend','d');
 }
 function eProd(id){
   const x=dg('prod').find(o=>o.id===id);if(!x)return;
@@ -1555,7 +1568,7 @@ function eProd(id){
 function delProd(id){if(confirm('Supprimer ?')){dd('prod',id);rProd();badges();toast('Supprimé','w');}}
 
 // ===================== ETIQ =====================
-function rEtiq(){
+async function rEtiq(){
   const data=dg('etiq');
   const rows=data.map(x=>`<tr>
     <td class="mono">${x.date}</td><td class="mono">${x.ofnum}</td><td class="mono">${x.h}</td>
@@ -1566,11 +1579,12 @@ function rEtiq(){
   </tr>`).join('');
   document.getElementById('etiq-body').innerHTML=rows||`<tr><td colspan="11"><div class="es">Aucun contrôle conditionnement</div></td></tr>`;
 }
-function sEtiq(){
+async function sEtiq(){
   const id=gv('etiq-id');
-  const o={id:id||uid(),date:gv('etiq-date'),h:gv('etiq-h'),ofnum:gv('etiq-of'),etq:gv('etiq-etq'),qs:+gv('etiq-qs'),qc:+gv('etiq-qc'),emb:gv('etiq-emb'),vl:gv('etiq-vl'),ctrl:gv('etiq-ctrl'),rem:gv('etiq-rem')};
-  id?du('etiq',o):da('etiq',o);
-  cM('m-etiq');rEtiq();toast(id?'Modifié':'Contrôle carton enregistré','s');
+  const o={id:id||uid(),date_controle:gv('etiq-date'),heure:gv('etiq-h'),of_num:gv('etiq-of'),etiquette:gv('etiq-etq'),qte_sachet:+gv('etiq-qs'),qte_carton:+gv('etiq-qc'),emballage:gv('etiq-emb'),vide_ligne:gv('etiq-vl'),controleur:gv('etiq-ctrl'),remarques:gv('etiq-rem')};
+  const r=id?await du('etiq',o):await da('etiq',o);
+  if(r){cM('m-etiq');await rEtiq();toast(id?'Modifié':'Contrôle carton enregistré ✓','s');}
+  else toast('Erreur connexion backend','d');
 }
 function eEtiq(id){
   const x=dg('etiq').find(o=>o.id===id);if(!x)return;
@@ -1582,7 +1596,7 @@ function eEtiq(id){
 function delEtiq(id){if(confirm('Supprimer ?')){dd('etiq',id);rEtiq();toast('Supprimé','w');}}
 
 // ===================== PF =====================
-function rPF(){
+async function rPF(){
   const data=dg('pf');
   const rows=data.map(x=>{
     const sc=x.status==='Libéré'?'ST':x.status==='Bloqué'?'NC':'PD';
@@ -1594,11 +1608,12 @@ function rPF(){
   }).join('');
   document.getElementById('pf-body').innerHTML=rows||`<tr><td colspan="10"><div class="es">Aucun contrôle produit fini</div></td></tr>`;
 }
-function sPF(){
+async function sPF(){
   const id=gv('pf-id');
-  const o={id:id||uid(),date:gv('pf-date'),ofnum:gv('pf-of'),lot:gv('pf-lot'),qp:+gv('pf-qp'),qc:+gv('pf-qc'),qnc:+gv('pf-qnc'),dest:gv('pf-dest'),visa:gv('pf-visa'),status:gv('pf-status'),rem:gv('pf-rem')};
-  id?du('pf',o):da('pf',o);
-  cM('m-pf');rPF();badges();toast(id?'PF modifié':'Contrôle PF enregistré','s');
+  const o={id:id||uid(),date_controle:gv('pf-date'),of_num:gv('pf-of'),lot_pf:gv('pf-lot'),qte_produite:+gv('pf-qp'),qte_conforme:+gv('pf-qc'),qte_nc:+gv('pf-qnc'),destination:gv('pf-dest'),visa_rq:gv('pf-visa'),statut:gv('pf-status'),remarques:gv('pf-rem')};
+  const r=id?await du('pf',o):await da('pf',o);
+  if(r){cM('m-pf');await rPF();badges();toast(id?'PF modifié':'Contrôle PF enregistré ✓','s');}
+  else toast('Erreur connexion backend','d');
 }
 function ePF(id){
   const x=dg('pf').find(o=>o.id===id);if(!x)return;
@@ -1610,7 +1625,7 @@ function ePF(id){
 function delPF(id){if(confirm('Supprimer ?')){dd('pf',id);rPF();badges();toast('Supprimé','w');}}
 
 // ===================== STERIL =====================
-function rSteril(){
+async function rSteril(){
   const data=dg('steril');
   const inQ=data.filter(x=>x.status==='Quarantaine');
   let qh='';
@@ -1642,13 +1657,14 @@ function rSteril(){
   }).join('');
   document.getElementById('steril-body').innerHTML=rows||`<tr><td colspan="11"><div class="es">Aucun cycle enregistré</div></td></tr>`;
 }
-function libQ(id){if(confirm('Libérer ce lot de quarantaine ?')){du('steril',{...dg('steril').find(x=>x.id===id),status:'Libéré'});rSteril();badges();toast('Lot libéré','s');}}
-function sSteril(){
+async function libQ(id){if(confirm('Libérer ce lot de quarantaine ?')){const d=await dg('steril');const x=d.find(x=>x.id===id);if(x){await du('steril',{...x,statut:'Libéré'});await rSteril();badges();toast('Lot libéré','s');}}}
+async function sSteril(){
   const id=gv('steril-id');
-  const o={id:id||uid(),num:gv('st-num'),lot:gv('st-lot'),des:gv('st-des'),qty:+gv('st-qty'),din:gv('st-in'),dend:gv('st-end'),temp:+gv('st-temp'),pres:+gv('st-pres'),eto:+gv('st-eto'),status:gv('st-status')};
-  if(!o.num){toast('Remplissez le N° cycle','d');return;}
-  id?du('steril',o):da('steril',o);
-  cM('m-steril');rSteril();badges();toast(id?'Cycle modifié':'Cycle enregistré','s');
+  const o={id:id||uid(),numero_cycle:gv('st-num'),lot_pf:gv('st-lot'),designation:gv('st-des'),quantite:+gv('st-qty'),date_entree:gv('st-in'),date_fin:gv('st-end'),temperature:+gv('st-temp'),pression:+gv('st-pres'),concentration_eto:+gv('st-eto'),statut:gv('st-status')};
+  if(!o.numero_cycle){toast('Remplissez le N° cycle','d');return;}
+  const r=id?await du('steril',o):await da('steril',o);
+  if(r){cM('m-steril');await rSteril();badges();toast(id?'Cycle modifié':'Cycle enregistré ✓','s');}
+  else toast('Erreur connexion backend','d');
 }
 function eSteril(id){
   const x=dg('steril').find(o=>o.id===id);if(!x)return;
@@ -1658,7 +1674,7 @@ function eSteril(id){
 function delSteril(id){if(confirm('Supprimer ?')){dd('steril',id);rSteril();badges();toast('Supprimé','w');}}
 
 // ===================== NC =====================
-function rNC(q=''){
+async function rNC(q=''){
   const data=q?dg('nc').filter(x=>x.num.includes(q)||x.desc.toLowerCase().includes(q.toLowerCase())):dg('nc');
   const all=dg('nc');
   const o=all.filter(x=>x.status==='Ouverte').length,e=all.filter(x=>x.status==='En traitement').length,f=all.filter(x=>x.status==='Fermée').length;
@@ -1679,12 +1695,13 @@ function rNC(q=''){
   }).join('');
   document.getElementById('nc-body').innerHTML=rows||`<tr><td colspan="10"><div class="es">Aucune non-conformité</div></td></tr>`;
 }
-function sNC(){
+async function sNC(){
   const id=gv('nc-id');
-  const o={id:id||uid(),num:gv('nc-num'),date:gv('nc-date'),ofnc:gv('nc-of'),etape:gv('nc-etape'),grav:gv('nc-grav'),resp:gv('nc-resp'),status:gv('nc-status'),desc:gv('nc-desc'),act:gv('nc-act')};
-  if(!o.num){toast('Remplissez le N° NC','d');return;}
-  id?du('nc',o):da('nc',o);
-  cM('m-nc');rNC();badges();toast(id?'NC modifiée':'NC déclarée','s');
+  const o={id:id||uid(),numero_nc:gv('nc-num'),date_detection:gv('nc-date'),of_lot:gv('nc-of'),etape:gv('nc-etape'),gravite:gv('nc-grav'),responsable:gv('nc-resp'),statut:gv('nc-status'),description:gv('nc-desc'),action_corrective:gv('nc-act')};
+  if(!o.numero_nc){toast('Remplissez le N° NC','d');return;}
+  const r=id?await du('nc',o):await da('nc',o);
+  if(r){cM('m-nc');await rNC();badges();toast(id?'NC modifiée':'NC déclarée ✓','s');}
+  else toast('Erreur connexion backend','d');
 }
 function eNC(id){
   const x=dg('nc').find(o=>o.id===id);if(!x)return;
@@ -1695,7 +1712,7 @@ function eNC(id){
 function delNC(id){if(confirm('Supprimer cette NC ?')){dd('nc',id);rNC();badges();toast('NC supprimée','w');}}
 
 // ===================== LABO =====================
-function rLabo(){
+async function rLabo(){
   const data=dg('labo');
   const rows=data.map(x=>{
     const dc=x.dec.includes('Conforme —')?'C':x.dec.includes('Non')?'NC':'PD';
@@ -1708,12 +1725,13 @@ function rLabo(){
   }).join('');
   document.getElementById('labo-body').innerHTML=rows||`<tr><td colspan="11"><div class="es">Aucun bulletin enregistré</div></td></tr>`;
 }
-function sLabo(){
+async function sLabo(){
   const id=gv('labo-id');
-  const o={id:id||uid(),num:gv('lb-num'),dlib:gv('lb-dlib'),dinc:gv('lb-dinc'),des:gv('lb-des'),lot:gv('lb-lot'),steril:gv('lb-steril'),j1:gv('lb-j1'),j2:gv('lb-j2'),interp:gv('lb-interp'),visa:gv('lb-visa'),dec:gv('lb-dec')};
-  if(!o.num){toast('Remplissez le N° bulletin','d');return;}
-  id?du('labo',o):da('labo',o);
-  cM('m-labo');rLabo();badges();toast(id?'Bulletin modifié':'Bulletin BA06-PSR03 enregistré','s');
+  const o={id:id||uid(),numero_bulletin:gv('lb-num'),date_liberation:gv('lb-dlib'),date_incubation:gv('lb-dinc'),designation:gv('lb-des'),numero_lot:gv('lb-lot'),numero_steril:gv('lb-steril'),resultats_j1:gv('lb-j1'),resultats_j2:gv('lb-j2'),interpretation:gv('lb-interp'),visa_cq:gv('lb-visa'),decision:gv('lb-dec')};
+  if(!o.numero_bulletin){toast('Remplissez le N° bulletin','d');return;}
+  const r=id?await du('labo',o):await da('labo',o);
+  if(r){cM('m-labo');await rLabo();badges();toast(id?'Bulletin modifié':'Bulletin BA06-PSR03 enregistré ✓','s');}
+  else toast('Erreur connexion backend','d');
 }
 function eLabo(id){
   const x=dg('labo').find(o=>o.id===id);if(!x)return;
@@ -1769,7 +1787,7 @@ function exportAll(){
   a.download='promamec_db_'+td()+'.json';a.click();
   toast('Export JSON téléchargé','s');
 }
-function resetAll(){Object.values(K).forEach(k=>localStorage.removeItem(k));seed();rDash();badges();toast('Données réinitialisées','w');}
+function resetAll(){Object.values(K).forEach(k=>localStorage.removeItem(k));rDash();badges();toast('Données réinitialisées','w');}
 
 // CLOCK
 function tick(){document.getElementById('clk').textContent=new Date().toLocaleDateString('fr-FR')+'  '+new Date().toLocaleTimeString('fr-FR');}
@@ -1777,7 +1795,7 @@ setInterval(tick,1000);tick();
 setInterval(()=>{if(document.getElementById('pg-steril').classList.contains('on'))rSteril();},60000);
 
 // INIT
-seed();rDash();badges();
+rDash();badges();
 
 // ==================== LOGIN & ROLES SYSTEM ====================
 const ROLES = {
@@ -1951,68 +1969,5 @@ async function generateDGReport() {
 }
 
 </script>
-
-<script>
-// ===== SYNCHRONISATION MYSQL EN ARRIÈRE-PLAN =====
-const API_URL = "http://127.0.0.1:8000";
-
-async function syncToMySQL(table, action, data) {
-  const routes = {
-    of:'/api/of', mp:'/api/mp', prod:'/api/prod',
-    etiq:'/api/etiq', pf:'/api/pf', steril:'/api/steril',
-    nc:'/api/nc', labo:'/api/labo'
-  };
-  const route = routes[table];
-  if (!route) return;
-  
-  try {
-    if (action === 'create') {
-      await fetch(API_URL + route, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(data)
-      });
-    } else if (action === 'update') {
-      await fetch(API_URL + route + '/' + data.id, {
-        method: 'PUT',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(data)
-      });
-    } else if (action === 'delete') {
-      await fetch(API_URL + route + '/' + data, {
-        method: 'DELETE'
-      });
-    }
-  } catch(e) {
-    console.log('MySQL sync (background):', e.message);
-  }
-}
-
-// Intercepter les fonctions de sauvegarde existantes
-const _origDA = da;
-const _origDU = du;
-const _origDD = dd;
-
-// Override da (add)
-window.da = function(k, o) {
-  _origDA(k, o);
-  syncToMySQL(k, 'create', o);
-};
-
-// Override du (update)
-window.du = function(k, o) {
-  _origDU(k, o);
-  syncToMySQL(k, 'update', o);
-};
-
-// Override dd (delete)
-window.dd = function(k, id) {
-  _origDD(k, id);
-  syncToMySQL(k, 'delete', id);
-};
-
-console.log('MySQL sync layer activé — données sauvegardées dans localStorage ET MySQL');
-</script>
-
 </body>
 </html>

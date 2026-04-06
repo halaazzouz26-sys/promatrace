@@ -7,7 +7,7 @@ import mysql.connector
 from datetime import datetime
 from dotenv import load_dotenv
 import uuid
-
+from ai_engine import audit_lot_complet, recherche_norme
 load_dotenv()
 
 app = FastAPI(title="PromaTrace API", version="1.0.0")
@@ -653,4 +653,44 @@ Rapport exécutif mensuel :
 4. DÉCISIONS RECOMMANDÉES
 5. PERSPECTIVES
 """}])
+
     return {"rapport": response.content[0].text}
+
+# ══════════════════════════════════════════════════
+# ENDPOINTS MODULE IA — Audit multi-normes
+# ══════════════════════════════════════════════════
+
+@app.get("/api/ia/normes")
+def ia_get_normes():
+    """Retourne tous les articles normes"""
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute("SELECT * FROM articles_normes ORDER BY norme, article")
+    normes = cursor.fetchall()
+    cursor.close()
+    conn.close()
+    return normes
+
+@app.get("/api/ia/audit/{lot}")
+def ia_audit_lot(lot: str):
+    """Audit complet d'un lot selon toutes les normes"""
+    conn = get_db()
+    try:
+        resultat = audit_lot_complet(lot, conn)
+        return resultat
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        conn.close()
+
+@app.get("/api/ia/recherche")
+def ia_recherche_norme(question: str):
+    """Recherche TF-IDF dans les articles ISO"""
+    conn = get_db()
+    try:
+        resultat = recherche_norme(question, conn)
+        return resultat
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        conn.close()
